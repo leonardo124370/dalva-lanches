@@ -58,19 +58,42 @@
                 </div>
             </div>
 
-            <!-- Informações Rápidas -->
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/20 text-sm text-white flex flex-col gap-1.5">
-                <div class="flex items-center gap-2">
-                    <i class="fa-regular fa-clock text-brand-yellow"></i>
-                    <span>30 - 45 min</span>
+            <!-- Informações Rápidas e Botão Admin -->
+            <div class="flex flex-col gap-2 items-end">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/20 text-sm text-white flex flex-col gap-1.5 w-full">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-brand-yellow"></i>
+                        <span>30 - 45 min</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-motorcycle text-brand-yellow"></i>
+                        <span>Entrega ou Retirada no balcão</span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-motorcycle text-brand-yellow"></i>
-                    <span>Entrega ou Retirada no balcão</span>
-                </div>
+                <!-- Botão de Acesso ao Painel Admin -->
+                <button onclick="toggleAdminPanel()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/30 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock text-brand-yellow"></i> Painel Admin
+                </button>
             </div>
         </div>
     </header>
+
+    <!-- PAINEL ADMINISTRATIVO (OCULTO POR PADRÃO) -->
+    <div id="admin-panel" class="hidden bg-gray-900 border-b-4 border-brand-yellow text-white py-4 px-4 shadow-xl transition-all">
+        <div class="max-w-5xl mx-auto space-y-3">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-brand-yellow"></i>
+                    <h2 class="font-display font-bold text-base">Painel de Gestão (Disponibilidade de Itens)</h2>
+                </div>
+                <button onclick="toggleAdminPanel()" class="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded-lg text-gray-300">Fechar ✕</button>
+            </div>
+            <p class="text-xs text-gray-400">Clique em um item abaixo para alternar entre <span class="text-green-400 font-bold">Disponível</span> e <span class="text-red-400 font-bold">Esgotado</span>. As alterações salvam na hora.</p>
+            <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-2">
+                <!-- Gerado por JS -->
+            </div>
+        </div>
+    </div>
 
     <!-- Barra de Navegação de Categorias -->
     <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-orange-100">
@@ -93,7 +116,6 @@
                 </button>
                 <button onclick="filterCategory('Pastel')" data-cat="Pastel" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🥟 Pastel
-        
                 </button>
             </div>
         </div>
@@ -396,357 +418,90 @@
         <span id="toast-message" class="text-sm font-medium">Item adicionado!</span>
     </div>
 
-    <!-- Script de Lógica do Cardápio -->
+    <!-- Script de Lógica do Cardápio com Painel Admin -->
     <script>
         const CONFIG = {
-            whatsappNumber: "5513988259520", // Número da Dalva Lanches
+            whatsappNumber: "5513988259520",
             storeName: "Dalva Lanches"
         };
 
-        const menuData = [
+        const defaultMenuData = [
             // LANCHES NORMAIS (TRADICIONAIS)
-            {
-                id: 1,
-                category: "lanches-normais",
-                name: "Misto",
-                description: "Pão, molhos, ervilha, milho, queijo e presunto.",
-                price: 12.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 2,
-                category: "lanches-normais",
-                name: "X-Burguer",
-                description: "Pão, molhos, ervilha, milho, hambúrguer, queijo e presunto.",
-                price: 14.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 3,
-                category: "lanches-normais",
-                name: "X-Bauru",
-                description: "Pão, molhos, milho, ervilha, salada, vinagrete, queijo e presunto.",
-                price: 14.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 4,
-                category: "lanches-normais",
-                name: "X-Salada",
-                description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 17.00,
-                badge: "Tradicional",
-                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 5,
-                category: "lanches-normais",
-                name: "X-Duplo",
-                description: "Pão, molhos, milho, ervilha, salada, vinagrete, 2 hambúrgueres, queijo e presunto.",
-                price: 20.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 6,
-                category: "lanches-normais",
-                name: "X-Triplo",
-                description: "Pão, molhos, milho, ervilha, salada, 3 hambúrgueres, queijo e presunto.",
-                price: 23.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 7,
-                category: "lanches-normais",
-                name: "X-Egg",
-                description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
-                price: 20.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 8,
-                category: "lanches-normais",
-                name: "X-Calabresa",
-                description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 26.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 9,
-                category: "lanches-normais",
-                name: "X-Bacon",
-                description: "Pão, molhos, milho, ervilha, bacon, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 26.00,
-                badge: "Mais Pedido",
-                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 10,
-                category: "lanches-normais",
-                name: "X-Frango",
-                description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 26.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 11,
-                category: "lanches-normais",
-                name: "X-Frango Calabresa",
-                description: "Pão, molhos, milho, ervilha, frango, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 30.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 12,
-                category: "lanches-normais",
-                name: "X-Frango Bacon",
-                description: "Pão, molhos, milho, ervilha, frango, bacon, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 30.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 13,
-                category: "lanches-normais",
-                name: "X-Frango Egg",
-                description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
-                price: 28.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 14,
-                category: "lanches-normais",
-                name: "X-Bacon Calabresa",
-                description: "Pão, molhos, milho, ervilha, bacon, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 30.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 15,
-                category: "lanches-normais",
-                name: "X-Bacon Egg",
-                description: "Pão, molhos, milho, ervilha, bacon, ovo, salada, vinagrete, hambúrguer, queijo e presunto.",
-                price: 28.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 16,
-                category: "lanches-normais",
-                name: "X-Calaegg",
-                description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
-                price: 28.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 17,
-                category: "lanches-normais",
-                name: "X-Tudo",
-                description: "Pão, molhos, milho, ervilha, frango, bacon, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
-                price: 37.00,
-                badge: "Super Completo 🔥",
-                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 18,
-                category: "lanches-normais",
-                name: "X-Contra no Pão",
-                description: "Pão, molhos, milho, ervilha, contra filé, salada, vinagrete, queijo e presunto.",
-                price: 26.00,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
-            },
+            { id: 1, category: "lanches-normais", name: "Misto", description: "Pão, molhos, ervilha, milho, queijo e presunto.", price: 12.00, badge: "", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 2, category: "lanches-normais", name: "X-Burguer", description: "Pão, molhos, ervilha, milho, hambúrguer, queijo e presunto.", price: 14.00, badge: "", image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 3, category: "lanches-normais", name: "X-Bauru", description: "Pão, molhos, milho, ervilha, salada, vinagrete, queijo e presunto.", price: 14.00, badge: "", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 4, category: "lanches-normais", name: "X-Salada", description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, queijo e presunto.", price: 17.00, badge: "Tradicional", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 5, category: "lanches-normais", name: "X-Duplo", description: "Pão, molhos, milho, ervilha, salada, vinagrete, 2 hambúrgueres, queijo e presunto.", price: 20.00, badge: "", image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 6, category: "lanches-normais", name: "X-Triplo", description: "Pão, molhos, milho, ervilha, salada, 3 hambúrgueres, queijo e presunto.", price: 23.00, badge: "", image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 7, category: "lanches-normais", name: "X-Egg", description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, ovo, queijo e presunto.", price: 20.00, badge: "", image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 8, category: "lanches-normais", name: "X-Calabresa", description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.", price: 26.00, badge: "", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 9, category: "lanches-normais", name: "X-Bacon", description: "Pão, molhos, milho, ervilha, bacon, salada, vinagrete, hambúrguer, queijo e presunto.", price: 26.00, badge: "Mais Pedido", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 10, category: "lanches-normais", name: "X-Frango", description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, queijo e presunto.", price: 26.00, badge: "", image: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 11, category: "lanches-normais", name: "X-Frango Calabresa", description: "Pão, molhos, milho, ervilha, frango, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.", price: 30.00, badge: "", image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 12, category: "lanches-normais", name: "X-Frango Bacon", description: "Pão, molhos, milho, ervilha, frango, bacon, salada, vinagrete, hambúrguer, queijo e presunto.", price: 30.00, badge: "", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 13, category: "lanches-normais", name: "X-Frango Egg", description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, ovo, queijo e presunto.", price: 28.00, badge: "", image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 14, category: "lanches-normais", name: "X-Bacon Calabresa", description: "Pão, molhos, milho, ervilha, bacon, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.", price: 30.00, badge: "", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 15, category: "lanches-normais", name: "X-Bacon Egg", description: "Pão, molhos, milho, ervilha, bacon, ovo, salada, vinagrete, hambúrguer, queijo e presunto.", price: 28.00, badge: "", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 16, category: "lanches-normais", name: "X-Calaegg", description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.", price: 28.00, badge: "", image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 17, category: "lanches-normais", name: "X-Tudo", description: "Pão, molhos, milho, ervilha, frango, bacon, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.", price: 37.00, badge: "Super Completo 🔥", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 18, category: "lanches-normais", name: "X-Contra no Pão", description: "Pão, molhos, milho, ervilha, contra filé, salada, vinagrete, queijo e presunto.", price: 26.00, badge: "", image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80", disponivel: true },
 
-            // LANCHES ESPECIAIS (TODOS ACOMPANHAM FRITAS)
-            {
-                id: 101,
-                category: "hamburgueres",
-                name: "X-Major",
-                description: "Pão, maionese caseira, calabresa, cheddar, cebola roxa, alface, tomate, hambúrguer caseiro 150g, queijo e fritas.",
-                price: 40.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 102,
-                category: "hamburgueres",
-                name: "X-Capitão",
-                description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo e fritas.",
-                price: 35.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 103,
-                category: "hamburgueres",
-                name: "X-Carabina",
-                description: "Pão, maionese caseira, costela suína desfiada, cebola roxa, alface, tomate, molho de churrasco, 1 hambúrguer caseiro 150g, queijo e fritas.",
-                price: 40.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 104,
-                category: "hamburgueres",
-                name: "X-Itabaiana",
-                description: "Pão, catupiry, carne seca desfiada, tomate, hambúrguer caseiro 100g, queijo coalho, queijo prato e fritas.",
-                price: 43.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 105,
-                category: "hamburgueres",
-                name: "X-General",
-                description: "Pão, maionese caseira, bacon, alface, tomate, 3 hambúrgueres caseiros 150g, queijo, cheddar e fritas.",
-                price: 50.00,
-                badge: "Gigante 🔥",
-                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 106,
-                category: "hamburgueres",
-                name: "X-Delegado",
-                description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo, cheddar e fritas.",
-                price: 40.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 107,
-                category: "hamburgueres",
-                name: "X-Coronel",
-                description: "Pão, maionese caseira, bacon, alface, tomate, 2 hambúrgueres caseiros 150g, queijo e fritas.",
-                price: 45.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 108,
-                category: "hamburgueres",
-                name: "X-Almirante",
-                description: "Pão, molhos, milho, ervilha, salada, frango, calabresa, bacon, contra filé, ovo, hambúrguer caseiro 100g, queijo, presunto e fritas.",
-                price: 51.00,
-                badge: "Super Especial 🔥",
-                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 109,
-                category: "hamburgueres",
-                name: "X-Cavalaria",
-                description: "Pão, molhos, maionese caseira, salada, milho, ervilha, vinagrete, contra filé, ovo, queijo, presunto e fritas.",
-                price: 35.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 110,
-                category: "hamburgueres",
-                name: "X-Tenente",
-                description: "Pão, maionese caseira, frango em cubos, alface, tomate, 1 hambúrguer caseiro 150 gramas, queijo e fritas.",
-                price: 35.00,
-                badge: "Especial ⭐",
-                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
-            },
+            // LANCHES ESPECIAIS
+            { id: 101, category: "hamburgueres", name: "X-Major", description: "Pão, maionese caseira, calabresa, cheddar, cebola roxa, alface, tomate, hambúrguer caseiro 150g, queijo e fritas.", price: 40.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 102, category: "hamburgueres", name: "X-Capitão", description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo e fritas.", price: 35.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 103, category: "hamburgueres", name: "X-Carabina", description: "Pão, maionese caseira, costela suína desfiada, cebola roxa, alface, tomate, molho de churrasco, 1 hambúrguer caseiro 150g, queijo e fritas.", price: 40.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 104, category: "hamburgueres", name: "X-Itabaiana", description: "Pão, catupiry, carne seca desfiada, tomate, hambúrguer caseiro 100g, queijo coalho, queijo prato e fritas.", price: 43.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 105, category: "hamburgueres", name: "X-General", description: "Pão, maionese caseira, bacon, alface, tomate, 3 hambúrgueres caseiros 150g, queijo, cheddar e fritas.", price: 50.00, badge: "Gigante 🔥", image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 106, category: "hamburgueres", name: "X-Delegado", description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo, cheddar e fritas.", price: 40.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 107, category: "hamburgueres", name: "X-Coronel", description: "Pão, maionese caseira, bacon, alface, tomate, 2 hambúrgueres caseiros 150g, queijo e fritas.", price: 45.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 108, category: "hamburgueres", name: "X-Almirante", description: "Pão, molhos, milho, ervilha, salada, frango, calabresa, bacon, contra filé, ovo, hambúrguer caseiro 100g, queijo, presunto e fritas.", price: 51.00, badge: "Super Especial 🔥", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 109, category: "hamburgueres", name: "X-Cavalaria", description: "Pão, molhos, maionese caseira, salada, milho, ervilha, vinagrete, contra filé, ovo, queijo, presunto e fritas.", price: 35.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 110, category: "hamburgueres", name: "X-Tenente", description: "Pão, maionese caseira, frango em cubos, alface, tomate, 1 hambúrguer caseiro 150 gramas, queijo e fritas.", price: 35.00, badge: "Especial ⭐", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80", disponivel: true },
 
             // PORÇÕES
-            {
-                id: 204,
-                category: "porcoes",
-                name: "Porção de Fritas Pequena",
-                description: "200 Gramas.",
-                price: 11.00,
-                badge: "Fritas",
-                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 202,
-                category: "porcoes",
-                name: "Porção de Fritas Média",
-                description: "400 gramas",
-                price: 16.00,
-                badge: "Fritas",
-                image: "https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 201,
-                category: "porcoes",
-                name: "Porção de Fritas Grande",
-                description: "Porção generosa de batatas fritas 600 Gramas",
-                price: 21.00,
-                badge: "Fritas",
-                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 203,
-                category: "porcoes",
-                name: "Porção de Frita com Cheddar & Bacon (Grande)",
-                description: "Porção generosa de batatas fritas crocantes cobertas com cheddar e bacon.",
-                price: 31.00,
-                badge: "Fritas",
-                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 206,
-                category: "porcoes",
-                name: "Porção de Calabresa acebolada + Fritas (Grande)",
-                description: "Porção generosa de batatas fritas crocantes com calabresa, cebola e alface.",
-                price: 36.00,
-                badge: "Fritas",
-                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
-            },
+            { id: 204, category: "porcoes", name: "Porção de Fritas Pequena", description: "200 Gramas.", price: 11.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 202, category: "porcoes", name: "Porção de Fritas Média", description: "400 gramas", price: 16.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 201, category: "porcoes", name: "Porção de Fritas Grande", description: "Porção generosa de batatas fritas 600 Gramas", price: 21.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 203, category: "porcoes", name: "Porção de Frita com Cheddar & Bacon (Grande)", description: "Porção generosa de batatas fritas crocantes cobertas com cheddar e bacon.", price: 31.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 206, category: "porcoes", name: "Porção de Calabresa acebolada + Fritas (Grande)", description: "Porção generosa de batatas fritas crocantes com calabresa, cebola e alface.", price: 36.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
 
             // BEBIDAS
-            {
-                id: 24,
-                category: "bebidas",
-                name: "Refrigerante Lata 350ml",
-                description: "Coca-Cola, Coca Zero, Guaraná Antarctica ou Fanta Laranja.",
-                price: 6.50,
-                badge: "",
-                image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 25,
-                category: "bebidas",
-                name: "Suco Natural de Laranja 500ml",
-                description: "Espremido na hora, 100% natural e refrescante.",
-                price: 14.00,
-                badge: "Natural 🍊",
-                image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80"
-            },
+            { id: 24, category: "bebidas", name: "Refrigerante Lata 350ml", description: "Coca-Cola, Coca Zero, Guaraná Antarctica ou Fanta Laranja.", price: 6.50, badge: "", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 25, category: "bebidas", name: "Suco Natural de Laranja 500ml", description: "Espremido na hora, 100% natural e refrescante.", price: 14.00, badge: "Natural 🍊", image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80", disponivel: true },
 
-            // Pastel
-            {
-                id: 26,
-                category: "Pastel",
-                name: "Pastel de carne",
-                description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo. Um clássico irresistível!",
-                price: 10.00,
-                badge: "Pastéis",
-                image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80"
-            },
-            {
-                id: 27,
-                category: "Pastel",
-                name: "Mini Churros com Doce de Leite",
-                description: "8 unidades de mini churros polvilhados com açúcar e canela.",
-                price: 15.00,
-                badge: "Irresistível",
-                image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80"
-            }
+            // PASTEL
+            { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true }
         ];
+
+        let menuData = [];
+
+        function loadMenuData() {
+            const savedAvailability = localStorage.getItem('dalva_menu_availability');
+            if (savedAvailability) {
+                try {
+                    const statusMap = JSON.parse(savedAvailability);
+                    menuData = defaultMenuData.map(item => {
+                        if (statusMap[item.id] !== undefined) {
+                            item.disponivel = statusMap[item.id];
+                        }
+                        return item;
+                    });
+                } catch(e) {
+                    menuData = [...defaultMenuData];
+                }
+            } else {
+                menuData = [...defaultMenuData];
+            }
+        }
+
+        function saveMenuAvailability() {
+            const statusMap = {};
+            menuData.forEach(item => {
+                statusMap[item.id] = item.disponivel;
+            });
+            localStorage.setItem('dalva_menu_availability', JSON.stringify(statusMap));
+        }
 
         const categoryTitles = {
             'lanches-normais': { title: "Lanches Tradicionais", icon: "🥪" },
@@ -808,30 +563,48 @@
 
                 catItems.forEach(item => {
                     const card = document.createElement('div');
-                    card.className = 'bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition-all border border-orange-100 flex gap-4 justify-between relative overflow-hidden group';
                     
-                    card.innerHTML = `
-                        <div class="flex-1 flex flex-col justify-between">
-                            <div>
-                                ${item.badge ? `<span class="inline-block bg-brand-yellow text-gray-900 text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">${item.badge}</span>` : ''}
-                                <h3 class="font-display font-bold text-gray-900 text-base sm:text-lg leading-snug group-hover:text-brand-orange transition-colors">${item.name}</h3>
-                                <p class="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                    if (!item.disponivel) {
+                        card.className = 'bg-gray-100 rounded-3xl p-4 shadow-sm border border-gray-200 flex gap-4 justify-between relative overflow-hidden opacity-75';
+                        card.innerHTML = `
+                            <div class="flex-1 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block bg-red-500 text-white text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">🔴 ESGOTADO</span>
+                                    <h3 class="font-display font-bold text-gray-500 text-base sm:text-lg leading-snug">${item.name}</h3>
+                                    <p class="text-gray-400 text-xs sm:text-sm mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                                </div>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <span class="font-display font-extrabold text-lg text-gray-400">${formatCurrency(item.price)}</span>
+                                    <span class="bg-gray-200 text-gray-500 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-not-allowed">Indisponível</span>
+                                </div>
                             </div>
-                            
-                            <div class="mt-4 flex items-center justify-between">
-                                <span class="font-display font-extrabold text-lg text-brand-orangeDark">${formatCurrency(item.price)}</span>
-                                <button onclick="openCustomizeModal(${item.id})" class="bg-brand-yellow hover:bg-yellow-300 active:scale-95 text-gray-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
-                                    <i class="fa-solid fa-plus text-brand-orangeDark"></i> Adicionar
-                                </button>
+                            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-gray-200 border border-gray-300 self-center grayscale">
+                                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
                             </div>
-                        </div>
-
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-orange-50 border border-orange-100 self-center">
-                            <img src="${item.image}" alt="${item.name}" 
-                                 onerror="this.src='https://placehold.co/300x300/F97316/FFFFFF?text=Lanche'"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        </div>
-                    `;
+                        `;
+                    } else {
+                        card.className = 'bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition-all border border-orange-100 flex gap-4 justify-between relative overflow-hidden group';
+                        card.innerHTML = `
+                            <div class="flex-1 flex flex-col justify-between">
+                                <div>
+                                    ${item.badge ? `<span class="inline-block bg-brand-yellow text-gray-900 text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">${item.badge}</span>` : ''}
+                                    <h3 class="font-display font-bold text-gray-900 text-base sm:text-lg leading-snug group-hover:text-brand-orange transition-colors">${item.name}</h3>
+                                    <p class="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                                </div>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <span class="font-display font-extrabold text-lg text-brand-orangeDark">${formatCurrency(item.price)}</span>
+                                    <button onclick="openCustomizeModal(${item.id})" class="bg-brand-yellow hover:bg-yellow-300 active:scale-95 text-gray-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                        <i class="fa-solid fa-plus text-brand-orangeDark"></i> Adicionar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-orange-50 border border-orange-100 self-center">
+                                <img src="${item.image}" alt="${item.name}" 
+                                     onerror="this.src='https://placehold.co/300x300/F97316/FFFFFF?text=Lanche'"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            </div>
+                        `;
+                    }
                     grid.appendChild(card);
                 });
 
@@ -840,8 +613,52 @@
             });
         }
 
+        function toggleAdminPanel() {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                renderAdminItems();
+            }
+        }
+
+        function renderAdminItems() {
+            const list = document.getElementById('admin-items-list');
+            list.innerHTML = '';
+
+            menuData.forEach(item => {
+                const btn = document.createElement('div');
+                btn.className = `p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition-all ${item.disponivel ? 'bg-green-950/40 border-green-600/50 hover:bg-green-900/40' : 'bg-red-950/40 border-red-600/50 hover:bg-red-900/40'}`;
+                
+                btn.innerHTML = `
+                    <div class="truncate">
+                        <p class="text-xs font-bold truncate">${item.name}</p>
+                        <span class="text-[10px] ${item.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">
+                            ${item.disponivel ? '● Disponível' : '● Esgotado'}
+                        </span>
+                    </div>
+                    <button onclick="toggleItemAvailability(${item.id})" class="text-xs px-2.5 py-1 rounded-lg ${item.disponivel ? 'bg-red-600 text-white' : 'bg-green-600 text-white'} shrink-0 font-bold shadow-sm">
+                        ${item.disponivel ? 'Esgotar' : 'Ativar'}
+                    </button>
+                `;
+                list.appendChild(btn);
+            });
+        }
+
+        function toggleItemAvailability(id) {
+            const item = menuData.find(p => p.id === id);
+            if (item) {
+                item.disponivel = !item.disponivel;
+                saveMenuAvailability();
+                renderAdminItems();
+                renderMenu();
+                showToast(`Status de "${item.name}" atualizado!`);
+            }
+        }
+
         function openCustomizeModal(id) {
             selectedProductForCustomize = menuData.find(p => p.id === id);
+            if (!selectedProductForCustomize || !selectedProductForCustomize.disponivel) return;
+
             document.getElementById('modal-item-title').textContent = selectedProductForCustomize.name;
             document.getElementById('modal-item-desc').textContent = selectedProductForCustomize.description;
             
@@ -897,25 +714,11 @@
                 const hasHamburguer = document.getElementById('add-hamburguer').checked;
                 const obsText = document.getElementById('customize-obs').value.trim();
 
-                if (hasCheddar) {
-                    finalPrice += 5.00;
-                    customDetails.push("+ Cheddar (R$ 5,00)");
-                }
-                if (hasCatupiry) {
-                    finalPrice += 5.00;
-                    customDetails.push("+ Catupiry (R$ 5,00)");
-                }
-                if (hasFritas) {
-                    finalPrice += 3.00;
-                    customDetails.push("+ Fritas (R$ 3,00)");
-                }
-                if (hasHamburguer) {
-                    finalPrice += 10.00;
-                    customDetails.push("+ Hambúrguer Caseiro (R$ 10,00)");
-                }
-                if (obsText) {
-                    customDetails.push(`Obs: ${obsText}`);
-                }
+                if (hasCheddar) { finalPrice += 5.00; customDetails.push("+ Cheddar (R$ 5,00)"); }
+                if (hasCatupiry) { finalPrice += 5.00; customDetails.push("+ Catupiry (R$ 5,00)"); }
+                if (hasFritas) { finalPrice += 3.00; customDetails.push("+ Fritas (R$ 3,00)"); }
+                if (hasHamburguer) { finalPrice += 10.00; customDetails.push("+ Hambúrguer Caseiro (R$ 10,00)"); }
+                if (obsText) { customDetails.push(`Obs: ${obsText}`); }
             }
 
             const cartKey = `${selectedProductForCustomize.id}-${customDetails.join('-')}`;
@@ -1075,8 +878,6 @@
             const cnpjText = document.getElementById('pix-cnpj-text').textContent;
             navigator.clipboard.writeText(cnpjText).then(() => {
                 showToast("📋 Chave Pix (CNPJ) copiada!");
-            }).catch(err => {
-                console.error('Erro ao copiar', err);
             });
         }
 
@@ -1101,7 +902,6 @@
             renderModalCart();
         }
 
-        // Sistema de Autocompletar Endereço
         function handleAddressInput() {
             const input = document.getElementById('customer-address');
             const val = input.value.trim().toLowerCase();
@@ -1141,7 +941,6 @@
             }
         });
 
-        // Verificar dados e atualizar botões de acesso rápido
         function checkSavedData() {
             const saved = localStorage.getItem('dalva_client_data');
             const homeContainer = document.getElementById('home-repeat-container');
@@ -1178,17 +977,13 @@
             if (!saved) return;
             try {
                 const data = JSON.parse(saved);
-                
                 if (data.lastCart && Array.isArray(data.lastCart) && data.lastCart.length > 0) {
                     cart = data.lastCart;
                     updateCartUI();
                 }
-
                 showToast("⚡ Itens do último pedido carregados!");
                 openCheckoutModal();
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) {}
         }
 
         function loadSavedData() {
@@ -1196,24 +991,19 @@
             if (!saved) return;
             try {
                 const data = JSON.parse(saved);
-                
                 document.getElementById('customer-name').value = data.name || '';
                 document.getElementById('customer-phone').value = data.phone || '';
                 if (data.neighborhood) document.getElementById('delivery-neighborhood').value = data.neighborhood;
                 if (data.address) document.getElementById('customer-address').value = data.address;
                 if (data.reference) document.getElementById('customer-reference').value = data.reference;
-                
                 updateDeliveryFee();
                 showToast("✨ Dados preenchidos com sucesso!");
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) {}
         }
 
         function renderModalCart() {
             const list = document.getElementById('cart-items-list');
             list.innerHTML = '';
-
             let subtotal = 0;
 
             cart.forEach(item => {
@@ -1283,31 +1073,19 @@
             cart.forEach(item => {
                 const itemTotal = item.price * item.quantity;
                 subtotal += itemTotal;
-                
                 itemsText += `▫️ *${item.quantity}x ${item.name}* - ${formatCurrency(itemTotal)}\n`;
                 if (item.customDetails && item.customDetails.length > 0) {
-                    item.customDetails.forEach(det => {
-                        itemsText += `   └ ${det}\n`;
-                    });
+                    item.customDetails.forEach(det => { itemsText += `   └ ${det}\n`; });
                 }
             });
 
             const total = subtotal + deliveryFee;
-
-            const clientData = { 
-                name, 
-                phone, 
-                neighborhood, 
-                address, 
-                reference, 
-                lastCart: cart 
-            };
+            const clientData = { name, phone, neighborhood, address, reference, lastCart: cart };
             localStorage.setItem('dalva_client_data', JSON.stringify(clientData));
 
             let message = `🍔 *NOVO PEDIDO - ${CONFIG.storeName.toUpperCase()}* 🍔\n\n`;
             message += `📌 *Tipo:* ${orderType === 'retirada' ? '🛍️ RETIRADA NO LOCAL' : '🛵 ENTREGA'}\n\n`;
-            message += `📋 *ITENS DO PEDIDO:*\n`;
-            message += `${itemsText}\n`;
+            message += `📋 *ITENS DO PEDIDO:*\n${itemsText}\n`;
             message += `───────────────────\n`;
             message += `📦 Subtotal: ${formatCurrency(subtotal)}\n`;
             if (orderType === 'entrega') {
@@ -1316,28 +1094,19 @@
             message += `💰 *TOTAL A PAGAR: ${formatCurrency(total)}*\n`;
             message += `───────────────────\n`;
             message += `👤 *DADOS DO CLIENTE:*\n`;
-            message += `• Nome: ${name}\n`;
-            message += `• Telefone: ${phone}\n`;
+            message += `• Nome: ${name}\n• Telefone: ${phone}\n`;
             
             if (orderType === 'entrega') {
                 message += `• Endereço: ${address}\n`;
-                if (reference) {
-                    message += `• Referência: ${reference}\n`;
-                }
+                if (reference) message += `• Referência: ${reference}\n`;
             }
             
             message += `• Pagamento: ${payment}\n`;
-            if (payment === "PIX") {
-                message += `• Chave Pix (CNPJ): 51.741.918/0001-22\n`;
-            }
-            if (payment === "Dinheiro" && change) {
-                message += `• Troco para: ${change}\n`;
-            }
+            if (payment === "PIX") message += `• Chave Pix (CNPJ): 51.741.918/0001-22\n`;
+            if (payment === "Dinheiro" && change) message += `• Troco para: ${change}\n`;
 
             const encodedMessage = encodeURIComponent(message);
-            const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMessage}`;
-            
-            window.open(whatsappUrl, '_blank');
+            window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMessage}`, '_blank');
 
             cart = [];
             updateCartUI();
@@ -1347,6 +1116,7 @@
         }
 
         window.onload = () => {
+            loadMenuData();
             renderMenu();
             checkSavedData();
             toggleChangeField();
