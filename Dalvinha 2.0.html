@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalva Lanches | Cardápio Digital</title>
+    <!-- Carregando Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregando Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fonte Google Fonts: Poppins e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#F97316',      // Laranja vibrante
+                            orangeDark: '#EA580C',  // Laranja escuro para hover
+                            yellow: '#FACC15',      // Amarelo apetitoso
+                            yellowLight: '#FEF9C3', // Amarelo suave para fundos
+                            cream: '#FFFBEB',       // Branco amarelado suave
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-cream text-gray-800 antialiased pb-28">
+
+    <!-- Cabeçalho da Lanchonete -->
+    <header class="bg-gradient-to-r from-brand-orange to-orange-600 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand-yellow rounded-full opacity-20 blur-xl"></div>
+        <div class="absolute left-10 -bottom-12 w-32 h-32 bg-brand-yellow rounded-full opacity-20 blur-lg"></div>
+
+        <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+                <div class="w-20 h-20 bg-brand-yellow text-brand-orangeDark rounded-2xl flex items-center justify-center shadow-md transform -rotate-3 border-4 border-white">
+                    <i class="fa-solid fa-burger text-4xl"></i>
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Aberto agora • Entrega e Retirada
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm">
+                        Dalva <span class="text-brand-yellow">Lanches</span>
+                    </h1>
+                    <p class="text-orange-100 text-sm sm:text-base mt-1 max-w-md">
+                        Lanches tradicionais e especiais preparados com muito capricho para você!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Informações Rápidas -->
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/20 text-sm text-white flex flex-col gap-1.5">
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-clock text-brand-yellow"></i>
+                    <span>30 - 45 min</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-motorcycle text-brand-yellow"></i>
+                    <span>Entrega ou Retirada no balcão</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Navegação de Categorias -->
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-orange-100">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto py-3 no-scrollbar" id="category-nav">
+                <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20">
+                    🍽️ Todos
+                </button>
+                <button onclick="filterCategory('lanches-normais')" data-cat="lanches-normais" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
+                    🥪 Tradicionais
+                </button>
+                <button onclick="filterCategory('hamburgueres')" data-cat="hamburgueres" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
+                    🍔 Especiais (c/ Fritas)
+                </button>
+                <button onclick="filterCategory('porcoes')" data-cat="porcoes" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
+                    🍟 Porções
+                </button>
+                <button onclick="filterCategory('bebidas')" data-cat="bebidas" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
+                    🥤 Bebidas
+                </button>
+                <button onclick="filterCategory('Pastel')" data-cat="Pastel" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
+                    🥟 Pastel
+        
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal do Cardápio -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        
+        <!-- BOTÃO GRANDE DO ÚLTIMO PEDIDO -->
+        <div id="home-repeat-container" class="mb-6 hidden">
+            <button onclick="repeatLastOrderQuick()" class="w-full bg-gradient-to-r from-brand-yellow to-yellow-400 hover:from-yellow-400 hover:to-yellow-500 active:scale-[0.99] text-gray-900 border-2 border-orange-300 rounded-3xl p-4 sm:p-5 shadow-lg transition-all flex items-center justify-between gap-4 group">
+                <div class="flex items-center gap-4 text-left">
+                    <div class="w-14 h-14 rounded-2xl bg-brand-orange text-white flex items-center justify-center text-2xl shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-rotate-right text-brand-yellow"></i>
+                    </div>
+                    <div>
+                        <span class="inline-block bg-brand-orange text-white text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1">⚡ Pedido Rápido</span>
+                        <h3 class="font-display font-extrabold text-base sm:text-lg text-gray-900 leading-snug">Repetir Último Pedido</h3>
+                        <p id="home-repeat-desc" class="text-xs sm:text-sm text-gray-700 mt-0.5 font-medium line-clamp-1">Carregar itens anteriores com 1 clique</p>
+                    </div>
+                </div>
+                <div class="bg-white/85 text-brand-orangeDark font-display font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-sm shrink-0 flex items-center gap-2 group-hover:bg-white transition-colors">
+                    <span>Pedir de Novo</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </button>
+        </div>
+
+        <!-- Barra de Busca Rápida -->
+        <div class="mb-8 relative">
+            <input type="text" id="search-input" onkeyup="searchItems()" placeholder="Buscar lanche, ingrediente ou bebida..." 
+                class="w-full pl-12 pr-4 py-3.5 bg-white rounded-2xl border-2 border-orange-100 focus:border-brand-orange focus:outline-none shadow-sm text-gray-700 transition-colors">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-brand-orange text-lg"></i>
+        </div>
+
+        <!-- Container do Cardápio -->
+        <div id="menu-container" class="space-y-10"></div>
+
+        <!-- Mensagem de busca vazia -->
+        <div id="empty-search" class="hidden text-center py-12 bg-white rounded-3xl border border-orange-100">
+            <div class="w-16 h-16 bg-brand-yellowLight text-brand-orange rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-face-sad-tear"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-gray-800">Nenhum item encontrado</h3>
+            <p class="text-gray-500 text-sm mt-1">Tente buscar por outro termo ou limpe o filtro.</p>
+        </div>
+
+    </main>
+
+    <!-- Barra Flutuante Inferior -->
+    <div id="floating-cart" class="fixed bottom-4 left-4 right-4 z-40 max-w-3xl mx-auto transform translate-y-32 transition-transform duration-300">
+        <div class="bg-gray-900 text-white rounded-2xl p-4 shadow-2xl border-2 border-brand-yellow flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="relative bg-brand-orange text-white w-12 h-12 rounded-xl flex items-center justify-center font-display font-bold text-lg shadow-inner">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-badge" class="absolute -top-2 -right-2 bg-brand-yellow text-gray-900 text-xs font-extrabold w-6 h-6 rounded-full flex items-center justify-center border-2 border-gray-900">
+                        0
+                    </span>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Total do Pedido</p>
+                    <p id="cart-total-bar" class="font-display font-extrabold text-xl text-brand-yellow">R$ 0,00</p>
+                </div>
+            </div>
+
+            <button onclick="openCheckoutModal()" class="bg-brand-orange hover:bg-brand-orangeDark active:scale-95 text-white font-display font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-orange-500/30 transition-all flex items-center gap-2 text-sm sm:text-base">
+                <span>Ver Pedido</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Personalização do Lanche -->
+    <div id="customize-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCustomizeModal()" class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="modal-item-title" class="font-display font-bold text-lg text-gray-900">Personalizar Lanche</h3>
+                <button onclick="closeCustomizeModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <p id="modal-item-desc" class="text-xs text-gray-500"></p>
+            
+            <div id="acrescimos-section" class="space-y-3">
+                <label class="block text-xs font-bold text-gray-700 uppercase">Acréscimos</label>
+                
+                <label class="flex items-center justify-between p-3 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="add-cheddar" onchange="updateCustomizeTotal()" class="w-4 h-4 text-brand-orange rounded">
+                        <span class="text-sm font-semibold text-gray-800">Cheddar</span>
+                    </div>
+                    <span class="text-sm font-bold text-brand-orangeDark">+ R$ 5,00</span>
+                </label>
+
+                <label class="flex items-center justify-between p-3 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="add-catupiry" onchange="updateCustomizeTotal()" class="w-4 h-4 text-brand-orange rounded">
+                        <span class="text-sm font-semibold text-gray-800">Catupiry</span>
+                    </div>
+                    <span class="text-sm font-bold text-brand-orangeDark">+ R$ 5,00</span>
+                </label>
+
+                <label class="flex items-center justify-between p-3 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="add-fritas" onchange="updateCustomizeTotal()" class="w-4 h-4 text-brand-orange rounded">
+                        <span class="text-sm font-semibold text-gray-800">Fritas</span>
+                    </div>
+                    <span class="text-sm font-bold text-brand-orangeDark">+ R$ 3,00</span>
+                </label>
+
+                <label class="flex items-center justify-between p-3 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="add-hamburguer" onchange="updateCustomizeTotal()" class="w-4 h-4 text-brand-orange rounded">
+                        <span class="text-sm font-semibold text-gray-800">Hambúrguer Caseiro</span>
+                    </div>
+                    <span class="text-sm font-bold text-brand-orangeDark">+ R$ 10,00</span>
+                </label>
+            </div>
+
+            <div id="obs-section">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tirar ou Outros Ingredientes</label>
+                <input type="text" id="customize-obs" placeholder="Ex: Tirar cebola, sem milho..." class="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-brand-orange">
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t">
+                <div>
+                    <span class="text-xs text-gray-500 block">Preço Final do Item</span>
+                    <span id="modal-item-price" class="font-display font-extrabold text-xl text-brand-orangeDark">R$ 0,00</span>
+                </div>
+                <button onclick="confirmAddToCart()" class="bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-bold px-6 py-3 rounded-xl shadow-md transition-all">
+                    Adicionar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Finalização -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+        
+        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <div class="bg-brand-orange text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-receipt text-brand-yellow text-xl"></i>
+                    <h2 class="font-display font-bold text-lg">Seu Pedido</h2>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+                <div id="cart-items-list" class="space-y-3"></div>
+
+                <div class="bg-brand-cream p-4 sm:p-5 rounded-2xl border border-orange-200 space-y-4">
+                    
+                    <!-- BOTÃO RÁPIDO DENTRO DO MODAL -->
+                    <div id="saved-container" class="hidden">
+                        <button type="button" onclick="loadSavedData()" class="w-full bg-brand-yellow hover:bg-yellow-300 active:scale-[0.99] text-gray-900 border-2 border-orange-300 rounded-2xl p-3.5 shadow-sm transition-all flex items-center justify-between text-left group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-brand-orange text-white flex items-center justify-center text-base shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-bolt text-brand-yellow"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] uppercase font-extrabold text-orange-800 tracking-wider block">⚡ Preenchimento Automático</span>
+                                    <p id="saved-summary-text" class="font-display font-bold text-xs sm:text-sm text-gray-900 line-clamp-1">Nome • Telefone • Endereço</p>
+                                </div>
+                            </div>
+                            <span class="text-brand-orangeDark font-bold text-xs shrink-0 flex items-center gap-1">Usar <i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+
+                    <!-- ESCOLHA ENTREGA OU RETIRADA -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-2">Tipo de Pedido *</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center justify-center gap-2 p-3 bg-white rounded-xl border-2 border-orange-200 cursor-pointer font-bold text-sm text-gray-800 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 transition-all">
+                                <input type="radio" name="order-type" value="entrega" checked onchange="toggleOrderType()" class="text-brand-orange focus:ring-brand-orange">
+                                <span>🛵 Entrega</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-3 bg-white rounded-xl border-2 border-orange-200 cursor-pointer font-bold text-sm text-gray-800 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 transition-all">
+                                <input type="radio" name="order-type" value="retirada" onchange="toggleOrderType()" class="text-brand-orange focus:ring-brand-orange">
+                                <span>🛍️ Retirada</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <h3 class="font-display font-bold text-sm text-brand-orangeDark uppercase tracking-wider flex items-center gap-2 pt-1 border-t border-orange-200/60">
+                        <i class="fa-solid fa-user"></i> Identificação
+                    </h3>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Seu Nome *</label>
+                        <input type="text" id="customer-name" placeholder="Ex: João Silva" class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Número de Telefone / WhatsApp *</label>
+                        <input type="tel" id="customer-phone" placeholder="Ex: (13) 99999-9999" class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm">
+                    </div>
+
+                    <!-- BLOCO DE ENDEREÇO (SÓ APARECE SE FOR ENTREGA) -->
+                    <div id="delivery-address-section" class="space-y-4 pt-2 border-t border-orange-200/60">
+                        <h3 class="font-display font-bold text-sm text-brand-orangeDark uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot"></i> Endereço para Entrega
+                        </h3>
+
+                        <!-- Caixa de Seleção do Bairro -->
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Selecione o Bairro para Taxa *</label>
+                            <select id="delivery-neighborhood" onchange="updateDeliveryFee()" class="w-full px-3 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm font-bold text-gray-800">
+                                <option value="">-- Selecione o Bairro --</option>
+                                <option value="Pae Cará">Pae Cará (R$ 7,00)</option>
+                                <option value="Itapema">Itapema (R$ 7,00)</option>
+                                <option value="Parque Estuário">Parque Estuário (R$ 7,00)</option>
+                                <option value="Vila Áurea">Vila Áurea (R$ 7,00)</option>
+                                <option value="Vila Alice">Vila Alice (R$ 7,00)</option>
+                                <option value="Jardim Boa Esperança">Jardim Boa Esperança (R$ 7,00)</option>
+                                <option value="Jardim Progresso">Jardim Progresso (R$ 7,00)</option>
+                                <option value="Jardim Conceiçãozinha">Jardim Conceiçãozinha (R$ 8,00)</option>
+                                <option value="Sítio Conceiçãozinha">Sítio Conceiçãozinha (R$ 9,00)</option>
+                            </select>
+                        </div>
+
+                        <!-- Endereço com Autocompletar Inteligente -->
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Endereço Completo (Rua, Número) *</label>
+                            <input type="text" id="customer-address" autocomplete="off" oninput="handleAddressInput()" placeholder="Ex: Rua dos Imigrantes, 123" class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm">
+                            <!-- Lista de Sugestões de Ruas -->
+                            <div id="address-suggestions" class="absolute left-0 right-0 top-full mt-1 bg-white border border-orange-200 rounded-xl shadow-lg hidden z-50 max-h-40 overflow-y-auto"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Ponto de Referência</label>
+                            <input type="text" id="customer-reference" placeholder="Ex: Próximo à padaria, portão azul..." class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-orange-200/60">
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Forma de Pagamento *</label>
+                        <select id="payment-method" onchange="toggleChangeField()" class="w-full px-3 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm font-bold text-gray-800">
+                            <option value="PIX">PIX</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="Cartão de Débito">Cartão de Débito</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                        </select>
+                    </div>
+
+                    <!-- Caixa Informativa do PIX (CNPJ Dalva Lanches) -->
+                    <div id="pix-info-container" class="bg-white p-3.5 rounded-xl border border-orange-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-700 uppercase"><i class="fa-solid fa-qrcode text-brand-orange mr-1"></i> Chave Pix (CNPJ)</span>
+                            <span class="text-[10px] bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded-full">Dalva Lanches</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg border border-gray-200">
+                            <span id="pix-cnpj-text" class="font-mono text-xs font-bold text-gray-800">51741918000122</span>
+                            <button type="button" onclick="copyPixKey()" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 font-bold text-xs px-3 py-1.5 rounded-md shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-500">Faça o Pix antes de enviar o pedido e envie o comprovante no WhatsApp!</p>
+                    </div>
+
+                    <!-- Campo de Troco -->
+                    <div id="change-container" class="hidden">
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Precisa de troco para quanto?</label>
+                        <input type="text" id="customer-change" placeholder="Ex: Troco para R$ 50,00 (ou Não precisa)" class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <div class="border-t border-dashed border-gray-200 pt-4 space-y-1.5 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span id="modal-subtotal">R$ 0,00</span>
+                    </div>
+                    <div id="delivery-fee-row" class="flex justify-between text-gray-600">
+                        <span>Taxa de Entrega</span>
+                        <span id="modal-delivery-fee">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between font-display font-extrabold text-lg text-gray-900 pt-2 border-t border-gray-100">
+                        <span>Total Final</span>
+                        <span id="modal-total" class="text-brand-orangeDark">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 border-t border-gray-100">
+                <button onclick="sendOrderToWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-4 px-6 rounded-2xl shadow-lg shadow-green-600/25 transition-all flex items-center justify-center gap-3 text-base">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <span>Enviar Pedido via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificação Toast -->
+    <div id="toast-notification" class="fixed top-20 right-4 z-50 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-brand-yellow flex items-center gap-3 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-brand-yellow text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Item adicionado!</span>
+    </div>
+
+    <!-- Script de Lógica do Cardápio -->
+    <script>
+        const CONFIG = {
+            whatsappNumber: "5513988259520", // Número da Dalva Lanches
+            storeName: "Dalva Lanches"
+        };
+
+        const menuData = [
+            // LANCHES NORMAIS (TRADICIONAIS)
+            {
+                id: 1,
+                category: "lanches-normais",
+                name: "Misto",
+                description: "Pão, molhos, ervilha, milho, queijo e presunto.",
+                price: 12.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 2,
+                category: "lanches-normais",
+                name: "X-Burguer",
+                description: "Pão, molhos, ervilha, milho, hambúrguer, queijo e presunto.",
+                price: 14.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 3,
+                category: "lanches-normais",
+                name: "X-Bauru",
+                description: "Pão, molhos, milho, ervilha, salada, vinagrete, queijo e presunto.",
+                price: 14.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 4,
+                category: "lanches-normais",
+                name: "X-Salada",
+                description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 17.00,
+                badge: "Tradicional",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 5,
+                category: "lanches-normais",
+                name: "X-Duplo",
+                description: "Pão, molhos, milho, ervilha, salada, vinagrete, 2 hambúrgueres, queijo e presunto.",
+                price: 20.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 6,
+                category: "lanches-normais",
+                name: "X-Triplo",
+                description: "Pão, molhos, milho, ervilha, salada, 3 hambúrgueres, queijo e presunto.",
+                price: 23.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 7,
+                category: "lanches-normais",
+                name: "X-Egg",
+                description: "Pão, molhos, milho, ervilha, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
+                price: 20.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 8,
+                category: "lanches-normais",
+                name: "X-Calabresa",
+                description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 26.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 9,
+                category: "lanches-normais",
+                name: "X-Bacon",
+                description: "Pão, molhos, milho, ervilha, bacon, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 26.00,
+                badge: "Mais Pedido",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 10,
+                category: "lanches-normais",
+                name: "X-Frango",
+                description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 26.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 11,
+                category: "lanches-normais",
+                name: "X-Frango Calabresa",
+                description: "Pão, molhos, milho, ervilha, frango, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 30.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 12,
+                category: "lanches-normais",
+                name: "X-Frango Bacon",
+                description: "Pão, molhos, milho, ervilha, frango, bacon, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 30.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 13,
+                category: "lanches-normais",
+                name: "X-Frango Egg",
+                description: "Pão, molhos, milho, ervilha, frango, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
+                price: 28.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 14,
+                category: "lanches-normais",
+                name: "X-Bacon Calabresa",
+                description: "Pão, molhos, milho, ervilha, bacon, calabresa, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 30.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 15,
+                category: "lanches-normais",
+                name: "X-Bacon Egg",
+                description: "Pão, molhos, milho, ervilha, bacon, ovo, salada, vinagrete, hambúrguer, queijo e presunto.",
+                price: 28.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 16,
+                category: "lanches-normais",
+                name: "X-Calaegg",
+                description: "Pão, molhos, milho, ervilha, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
+                price: 28.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 17,
+                category: "lanches-normais",
+                name: "X-Tudo",
+                description: "Pão, molhos, milho, ervilha, frango, bacon, calabresa, salada, vinagrete, hambúrguer, ovo, queijo e presunto.",
+                price: 37.00,
+                badge: "Super Completo 🔥",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 18,
+                category: "lanches-normais",
+                name: "X-Contra no Pão",
+                description: "Pão, molhos, milho, ervilha, contra filé, salada, vinagrete, queijo e presunto.",
+                price: 26.00,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // LANCHES ESPECIAIS (TODOS ACOMPANHAM FRITAS)
+            {
+                id: 101,
+                category: "hamburgueres",
+                name: "X-Major",
+                description: "Pão, maionese caseira, calabresa, cheddar, cebola roxa, alface, tomate, hambúrguer caseiro 150g, queijo e fritas.",
+                price: 40.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 102,
+                category: "hamburgueres",
+                name: "X-Capitão",
+                description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo e fritas.",
+                price: 35.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 103,
+                category: "hamburgueres",
+                name: "X-Carabina",
+                description: "Pão, maionese caseira, costela suína desfiada, cebola roxa, alface, tomate, molho de churrasco, 1 hambúrguer caseiro 150g, queijo e fritas.",
+                price: 40.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 104,
+                category: "hamburgueres",
+                name: "X-Itabaiana",
+                description: "Pão, catupiry, carne seca desfiada, tomate, hambúrguer caseiro 100g, queijo coalho, queijo prato e fritas.",
+                price: 43.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 105,
+                category: "hamburgueres",
+                name: "X-General",
+                description: "Pão, maionese caseira, bacon, alface, tomate, 3 hambúrgueres caseiros 150g, queijo, cheddar e fritas.",
+                price: 50.00,
+                badge: "Gigante 🔥",
+                image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 106,
+                category: "hamburgueres",
+                name: "X-Delegado",
+                description: "Pão, maionese caseira, bacon, alface, tomate, 1 hambúrguer caseiro 150g, queijo, cheddar e fritas.",
+                price: 40.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 107,
+                category: "hamburgueres",
+                name: "X-Coronel",
+                description: "Pão, maionese caseira, bacon, alface, tomate, 2 hambúrgueres caseiros 150g, queijo e fritas.",
+                price: 45.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 108,
+                category: "hamburgueres",
+                name: "X-Almirante",
+                description: "Pão, molhos, milho, ervilha, salada, frango, calabresa, bacon, contra filé, ovo, hambúrguer caseiro 100g, queijo, presunto e fritas.",
+                price: 51.00,
+                badge: "Super Especial 🔥",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 109,
+                category: "hamburgueres",
+                name: "X-Cavalaria",
+                description: "Pão, molhos, maionese caseira, salada, milho, ervilha, vinagrete, contra filé, ovo, queijo, presunto e fritas.",
+                price: 35.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 110,
+                category: "hamburgueres",
+                name: "X-Tenente",
+                description: "Pão, maionese caseira, frango em cubos, alface, tomate, 1 hambúrguer caseiro 150 gramas, queijo e fritas.",
+                price: 35.00,
+                badge: "Especial ⭐",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // PORÇÕES
+            {
+                id: 204,
+                category: "porcoes",
+                name: "Porção de Fritas Pequena",
+                description: "200 Gramas.",
+                price: 11.00,
+                badge: "Fritas",
+                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 202,
+                category: "porcoes",
+                name: "Porção de Fritas Média",
+                description: "400 gramas",
+                price: 16.00,
+                badge: "Fritas",
+                image: "https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 201,
+                category: "porcoes",
+                name: "Porção de Fritas Grande",
+                description: "Porção generosa de batatas fritas 600 Gramas",
+                price: 21.00,
+                badge: "Fritas",
+                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 203,
+                category: "porcoes",
+                name: "Porção de Frita com Cheddar & Bacon (Grande)",
+                description: "Porção generosa de batatas fritas crocantes cobertas com cheddar e bacon.",
+                price: 31.00,
+                badge: "Fritas",
+                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 206,
+                category: "porcoes",
+                name: "Porção de Calabresa acebolada + Fritas (Grande)",
+                description: "Porção generosa de batatas fritas crocantes com calabresa, cebola e alface.",
+                price: 36.00,
+                badge: "Fritas",
+                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // BEBIDAS
+            {
+                id: 24,
+                category: "bebidas",
+                name: "Refrigerante Lata 350ml",
+                description: "Coca-Cola, Coca Zero, Guaraná Antarctica ou Fanta Laranja.",
+                price: 6.50,
+                badge: "",
+                image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 25,
+                category: "bebidas",
+                name: "Suco Natural de Laranja 500ml",
+                description: "Espremido na hora, 100% natural e refrescante.",
+                price: 14.00,
+                badge: "Natural 🍊",
+                image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // Pastel
+            {
+                id: 26,
+                category: "Pastel",
+                name: "Pastel de carne",
+                description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo. Um clássico irresistível!",
+                price: 10.00,
+                badge: "Pastéis",
+                image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 27,
+                category: "Pastel",
+                name: "Mini Churros com Doce de Leite",
+                description: "8 unidades de mini churros polvilhados com açúcar e canela.",
+                price: 15.00,
+                badge: "Irresistível",
+                image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+
+        const categoryTitles = {
+            'lanches-normais': { title: "Lanches Tradicionais", icon: "🥪" },
+            hamburgueres: { title: "Lanches Especiais (Todos acompanham Fritas)", icon: "🍟" },
+            porcoes: { title: "Porções & Acompanhamentos", icon: "🍟" },
+            bebidas: { title: "Bebidas Geladas", icon: "🥤" },
+            Pastel: { title: "Pastel", icon: "🥟" }
+        };
+
+        const sugestoesRuas = [
+            "Rua dos Imigrantes", "Rua Bahia", "Rua Alagoas", "Rua Mato Grosso", 
+            "Rua Pernambuco", "Rua Santa Catarina", "Rua Rio de Janeiro", 
+            "Avenida Atlântica", "Avenida Principal", "Rua São Paulo", 
+            "Rua Pará", "Rua Ceará", "Rua Minas Gerais", "Rua Sergipe", 
+            "Rua Maranhão", "Avenida Puglisi", "Rua Montenegro", "Rua Washington"
+        ];
+
+        let cart = [];
+        let currentCategory = 'todos';
+        let selectedProductForCustomize = null;
+        let deliveryFee = 0;
+
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function renderMenu(itemsToRender = menuData) {
+            const container = document.getElementById('menu-container');
+            const emptyState = document.getElementById('empty-search');
+            container.innerHTML = '';
+
+            if (itemsToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            const categoriesToDisplay = currentCategory === 'todos' 
+                ? ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel'] 
+                : [currentCategory];
+
+            categoriesToDisplay.forEach(catKey => {
+                const catItems = itemsToRender.filter(item => item.category === catKey);
+                if (catItems.length === 0) return;
+
+                const section = document.createElement('section');
+                section.className = 'space-y-4';
+                
+                section.innerHTML = `
+                    <div class="flex items-center gap-3 border-b-2 border-orange-200 pb-2">
+                        <span class="text-2xl">${categoryTitles[catKey].icon}</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-800">${categoryTitles[catKey].title}</h2>
+                    </div>
+                `;
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6';
+
+                catItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition-all border border-orange-100 flex gap-4 justify-between relative overflow-hidden group';
+                    
+                    card.innerHTML = `
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div>
+                                ${item.badge ? `<span class="inline-block bg-brand-yellow text-gray-900 text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">${item.badge}</span>` : ''}
+                                <h3 class="font-display font-bold text-gray-900 text-base sm:text-lg leading-snug group-hover:text-brand-orange transition-colors">${item.name}</h3>
+                                <p class="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                            </div>
+                            
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="font-display font-extrabold text-lg text-brand-orangeDark">${formatCurrency(item.price)}</span>
+                                <button onclick="openCustomizeModal(${item.id})" class="bg-brand-yellow hover:bg-yellow-300 active:scale-95 text-gray-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus text-brand-orangeDark"></i> Adicionar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-orange-50 border border-orange-100 self-center">
+                            <img src="${item.image}" alt="${item.name}" 
+                                 onerror="this.src='https://placehold.co/300x300/F97316/FFFFFF?text=Lanche'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function openCustomizeModal(id) {
+            selectedProductForCustomize = menuData.find(p => p.id === id);
+            document.getElementById('modal-item-title').textContent = selectedProductForCustomize.name;
+            document.getElementById('modal-item-desc').textContent = selectedProductForCustomize.description;
+            
+            const acrescimosSec = document.getElementById('acrescimos-section');
+            const obsSec = document.getElementById('obs-section');
+
+            if (selectedProductForCustomize.category === 'bebidas') {
+                acrescimosSec.classList.add('hidden');
+                obsSec.classList.add('hidden');
+            } else {
+                acrescimosSec.classList.remove('hidden');
+                obsSec.classList.remove('hidden');
+                document.getElementById('add-cheddar').checked = false;
+                document.getElementById('add-catupiry').checked = false;
+                document.getElementById('add-fritas').checked = false;
+                document.getElementById('add-hamburguer').checked = false;
+                document.getElementById('customize-obs').value = '';
+            }
+
+            updateCustomizeTotal();
+            document.getElementById('customize-modal').classList.remove('hidden');
+        }
+
+        function closeCustomizeModal() {
+            document.getElementById('customize-modal').classList.add('hidden');
+            selectedProductForCustomize = null;
+        }
+
+        function updateCustomizeTotal() {
+            if (!selectedProductForCustomize) return;
+            let total = selectedProductForCustomize.price;
+            
+            if (selectedProductForCustomize.category !== 'bebidas') {
+                if (document.getElementById('add-cheddar').checked) total += 5.00;
+                if (document.getElementById('add-catupiry').checked) total += 5.00;
+                if (document.getElementById('add-fritas').checked) total += 3.00;
+                if (document.getElementById('add-hamburguer').checked) total += 10.00;
+            }
+
+            document.getElementById('modal-item-price').textContent = formatCurrency(total);
+        }
+
+        function confirmAddToCart() {
+            if (!selectedProductForCustomize) return;
+            
+            let finalPrice = selectedProductForCustomize.price;
+            let customDetails = [];
+
+            if (selectedProductForCustomize.category !== 'bebidas') {
+                const hasCheddar = document.getElementById('add-cheddar').checked;
+                const hasCatupiry = document.getElementById('add-catupiry').checked;
+                const hasFritas = document.getElementById('add-fritas').checked;
+                const hasHamburguer = document.getElementById('add-hamburguer').checked;
+                const obsText = document.getElementById('customize-obs').value.trim();
+
+                if (hasCheddar) {
+                    finalPrice += 5.00;
+                    customDetails.push("+ Cheddar (R$ 5,00)");
+                }
+                if (hasCatupiry) {
+                    finalPrice += 5.00;
+                    customDetails.push("+ Catupiry (R$ 5,00)");
+                }
+                if (hasFritas) {
+                    finalPrice += 3.00;
+                    customDetails.push("+ Fritas (R$ 3,00)");
+                }
+                if (hasHamburguer) {
+                    finalPrice += 10.00;
+                    customDetails.push("+ Hambúrguer Caseiro (R$ 10,00)");
+                }
+                if (obsText) {
+                    customDetails.push(`Obs: ${obsText}`);
+                }
+            }
+
+            const cartKey = `${selectedProductForCustomize.id}-${customDetails.join('-')}`;
+            const existing = cart.find(item => item.cartKey === cartKey);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    ...selectedProductForCustomize,
+                    price: finalPrice,
+                    customDetails: customDetails,
+                    quantity: 1,
+                    cartKey: cartKey
+                });
+            }
+
+            showToast(`"${selectedProductForCustomize.name}" adicionado!`);
+            updateCartUI();
+            closeCustomizeModal();
+        }
+
+        function filterCategory(category) {
+            currentCategory = category;
+            document.getElementById('search-input').value = '';
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20';
+                } else {
+                    btn.className = 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900';
+                }
+            });
+
+            renderMenu();
+        }
+
+        function searchItems() {
+            const term = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!term) {
+                renderMenu();
+                return;
+            }
+
+            currentCategory = 'todos';
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = btn.dataset.cat === 'todos' 
+                    ? 'cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20'
+                    : 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900';
+            });
+
+            const filtered = menuData.filter(item => 
+                item.name.toLowerCase().includes(term) || 
+                item.description.toLowerCase().includes(term)
+            );
+            renderMenu(filtered);
+        }
+
+        function updateQuantity(cartKey, delta) {
+            const index = cart.findIndex(item => item.cartKey === cartKey);
+            if (index === -1) return;
+
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            updateCartUI();
+            renderModalCart();
+
+            if (cart.length === 0) {
+                closeCheckoutModal();
+            }
+        }
+
+        function updateCartUI() {
+            const floatingBar = document.getElementById('floating-cart');
+            const badge = document.getElementById('cart-badge');
+            const totalBar = document.getElementById('cart-total-bar');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            badge.textContent = totalItems;
+            totalBar.textContent = formatCurrency(subtotal);
+
+            if (totalItems > 0) {
+                floatingBar.classList.remove('translate-y-32');
+            } else {
+                floatingBar.classList.add('translate-y-32');
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 2200);
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            renderModalCart();
+            checkSavedData();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+            document.getElementById('address-suggestions').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleOrderType() {
+            const orderType = document.querySelector('input[name="order-type"]:checked').value;
+            const addressSection = document.getElementById('delivery-address-section');
+            const feeRow = document.getElementById('delivery-fee-row');
+
+            if (orderType === 'retirada') {
+                addressSection.classList.add('hidden');
+                feeRow.classList.add('hidden');
+                deliveryFee = 0;
+            } else {
+                addressSection.classList.remove('hidden');
+                feeRow.classList.remove('hidden');
+                updateDeliveryFee();
+            }
+            renderModalCart();
+        }
+
+        function toggleChangeField() {
+            const paymentMethod = document.getElementById('payment-method').value;
+            const changeContainer = document.getElementById('change-container');
+            const pixContainer = document.getElementById('pix-info-container');
+
+            if (paymentMethod === "Dinheiro") {
+                changeContainer.classList.remove('hidden');
+            } else {
+                changeContainer.classList.add('hidden');
+                document.getElementById('customer-change').value = '';
+            }
+
+            if (paymentMethod === "PIX") {
+                pixContainer.classList.remove('hidden');
+            } else {
+                pixContainer.classList.add('hidden');
+            }
+        }
+
+        function copyPixKey() {
+            const cnpjText = document.getElementById('pix-cnpj-text').textContent;
+            navigator.clipboard.writeText(cnpjText).then(() => {
+                showToast("📋 Chave Pix (CNPJ) copiada!");
+            }).catch(err => {
+                console.error('Erro ao copiar', err);
+            });
+        }
+
+        function updateDeliveryFee() {
+            const orderType = document.querySelector('input[name="order-type"]:checked').value;
+            if (orderType === 'retirada') {
+                deliveryFee = 0;
+                renderModalCart();
+                return;
+            }
+
+            const neighborhood = document.getElementById('delivery-neighborhood').value;
+            if (neighborhood === "Sítio Conceiçãozinha") {
+                deliveryFee = 9.00;
+            } else if (neighborhood === "Jardim Conceiçãozinha") {
+                deliveryFee = 8.00;
+            } else if (neighborhood) {
+                deliveryFee = 7.00; 
+            } else {
+                deliveryFee = 0.00;
+            }
+            renderModalCart();
+        }
+
+        // Sistema de Autocompletar Endereço
+        function handleAddressInput() {
+            const input = document.getElementById('customer-address');
+            const val = input.value.trim().toLowerCase();
+            const suggestionsBox = document.getElementById('address-suggestions');
+
+            if (val.length < 2) {
+                suggestionsBox.classList.add('hidden');
+                return;
+            }
+
+            const matches = sugestoesRuas.filter(rua => rua.toLowerCase().includes(val));
+
+            if (matches.length > 0) {
+                suggestionsBox.innerHTML = '';
+                matches.forEach(rua => {
+                    const div = document.createElement('div');
+                    div.className = 'px-4 py-2.5 hover:bg-orange-50 cursor-pointer text-sm text-gray-700 border-b border-gray-100 last:border-0';
+                    div.innerHTML = `<i class="fa-solid fa-location-dot text-brand-orange mr-2"></i> ${rua}`;
+                    div.onclick = () => {
+                        input.value = rua + ", ";
+                        suggestionsBox.classList.add('hidden');
+                        input.focus();
+                    };
+                    suggestionsBox.appendChild(div);
+                });
+                suggestionsBox.classList.remove('hidden');
+            } else {
+                suggestionsBox.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const addressInput = document.getElementById('customer-address');
+            const suggestionsBox = document.getElementById('address-suggestions');
+            if (addressInput && suggestionsBox && !addressInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.classList.add('hidden');
+            }
+        });
+
+        // Verificar dados e atualizar botões de acesso rápido
+        function checkSavedData() {
+            const saved = localStorage.getItem('dalva_client_data');
+            const homeContainer = document.getElementById('home-repeat-container');
+            const modalContainer = document.getElementById('saved-container');
+            const summary = document.getElementById('saved-summary-text');
+            const homeDesc = document.getElementById('home-repeat-desc');
+            
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.name && data.phone) {
+                        const summaryText = `${data.name} • ${data.phone}`;
+                        summary.textContent = summaryText;
+                        
+                        if (data.lastCart && data.lastCart.length > 0) {
+                            const firstItem = data.lastCart[0].name;
+                            homeDesc.textContent = `Último pedido: ${firstItem} (${data.name})`;
+                        } else {
+                            homeDesc.textContent = `${data.name} - ${data.phone}`;
+                        }
+
+                        homeContainer.classList.remove('hidden');
+                        modalContainer.classList.remove('hidden');
+                        return;
+                    }
+                } catch (e) {}
+            }
+            homeContainer.classList.add('hidden');
+            modalContainer.classList.add('hidden');
+        }
+
+        function repeatLastOrderQuick() {
+            const saved = localStorage.getItem('dalva_client_data');
+            if (!saved) return;
+            try {
+                const data = JSON.parse(saved);
+                
+                if (data.lastCart && Array.isArray(data.lastCart) && data.lastCart.length > 0) {
+                    cart = data.lastCart;
+                    updateCartUI();
+                }
+
+                showToast("⚡ Itens do último pedido carregados!");
+                openCheckoutModal();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('dalva_client_data');
+            if (!saved) return;
+            try {
+                const data = JSON.parse(saved);
+                
+                document.getElementById('customer-name').value = data.name || '';
+                document.getElementById('customer-phone').value = data.phone || '';
+                if (data.neighborhood) document.getElementById('delivery-neighborhood').value = data.neighborhood;
+                if (data.address) document.getElementById('customer-address').value = data.address;
+                if (data.reference) document.getElementById('customer-reference').value = data.reference;
+                
+                updateDeliveryFee();
+                showToast("✨ Dados preenchidos com sucesso!");
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderModalCart() {
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = '';
+
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-gray-50 p-3 rounded-2xl border border-gray-100';
+                
+                let detailsHtml = '';
+                if (item.customDetails && item.customDetails.length > 0) {
+                    detailsHtml = `<div class="text-[11px] text-brand-orangeDark font-medium mt-0.5 space-y-0.5">` + 
+                        item.customDetails.map(d => `<div>• ${d}</div>`).join('') + `</div>`;
+                }
+
+                row.innerHTML = `
+                    <div class="flex-1 pr-2">
+                        <h4 class="font-display font-bold text-sm text-gray-800">${item.name}</h4>
+                        ${detailsHtml}
+                        <span class="text-xs font-semibold text-brand-orangeDark mt-1 inline-block">${formatCurrency(itemTotal)}</span>
+                    </div>
+                    <div class="flex items-center bg-white border border-orange-200 rounded-xl overflow-hidden shadow-sm shrink-0">
+                        <button onclick="updateQuantity('${item.cartKey}', -1)" class="px-3 py-1 text-brand-orangeDark hover:bg-orange-50 font-bold">-</button>
+                        <span class="px-2.5 py-1 font-display font-bold text-xs text-gray-900">${item.quantity}</span>
+                        <button onclick="updateQuantity('${item.cartKey}', 1)" class="px-3 py-1 text-brand-orangeDark hover:bg-orange-50 font-bold">+</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            const total = subtotal + deliveryFee;
+            document.getElementById('modal-subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('modal-delivery-fee').textContent = formatCurrency(deliveryFee);
+            document.getElementById('modal-total').textContent = formatCurrency(total);
+        }
+
+        function sendOrderToWhatsApp() {
+            const orderType = document.querySelector('input[name="order-type"]:checked').value;
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const payment = document.getElementById('payment-method').value;
+            const change = document.getElementById('customer-change').value.trim();
+
+            let neighborhood = "";
+            let address = "";
+            let reference = "";
+
+            if (!name || !phone) {
+                showToast("⚠️ Preencha seu nome e telefone!");
+                return;
+            }
+
+            if (orderType === 'entrega') {
+                neighborhood = document.getElementById('delivery-neighborhood').value;
+                address = document.getElementById('customer-address').value.trim();
+                reference = document.getElementById('customer-reference').value.trim();
+
+                if (!neighborhood || !address) {
+                    showToast("⚠️ Preencha o bairro e o endereço para entrega!");
+                    return;
+                }
+            }
+
+            let subtotal = 0;
+            let itemsText = "";
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                itemsText += `▫️ *${item.quantity}x ${item.name}* - ${formatCurrency(itemTotal)}\n`;
+                if (item.customDetails && item.customDetails.length > 0) {
+                    item.customDetails.forEach(det => {
+                        itemsText += `   └ ${det}\n`;
+                    });
+                }
+            });
+
+            const total = subtotal + deliveryFee;
+
+            const clientData = { 
+                name, 
+                phone, 
+                neighborhood, 
+                address, 
+                reference, 
+                lastCart: cart 
+            };
+            localStorage.setItem('dalva_client_data', JSON.stringify(clientData));
+
+            let message = `🍔 *NOVO PEDIDO - ${CONFIG.storeName.toUpperCase()}* 🍔\n\n`;
+            message += `📌 *Tipo:* ${orderType === 'retirada' ? '🛍️ RETIRADA NO LOCAL' : '🛵 ENTREGA'}\n\n`;
+            message += `📋 *ITENS DO PEDIDO:*\n`;
+            message += `${itemsText}\n`;
+            message += `───────────────────\n`;
+            message += `📦 Subtotal: ${formatCurrency(subtotal)}\n`;
+            if (orderType === 'entrega') {
+                message += `🏍️ Taxa de Entrega (${neighborhood}): ${formatCurrency(deliveryFee)}\n`;
+            }
+            message += `💰 *TOTAL A PAGAR: ${formatCurrency(total)}*\n`;
+            message += `───────────────────\n`;
+            message += `👤 *DADOS DO CLIENTE:*\n`;
+            message += `• Nome: ${name}\n`;
+            message += `• Telefone: ${phone}\n`;
+            
+            if (orderType === 'entrega') {
+                message += `• Endereço: ${address}\n`;
+                if (reference) {
+                    message += `• Referência: ${reference}\n`;
+                }
+            }
+            
+            message += `• Pagamento: ${payment}\n`;
+            if (payment === "PIX") {
+                message += `• Chave Pix (CNPJ): 51.741.918/0001-22\n`;
+            }
+            if (payment === "Dinheiro" && change) {
+                message += `• Troco para: ${change}\n`;
+            }
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+
+            cart = [];
+            updateCartUI();
+            closeCheckoutModal();
+            checkSavedData();
+            showToast("🎉 Pedido enviado e app atualizado!");
+        }
+
+        window.onload = () => {
+            renderMenu();
+            checkSavedData();
+            toggleChangeField();
+        };
+    </script>
+</body>
+</html>
