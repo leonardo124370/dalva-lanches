@@ -34,7 +34,6 @@
         }
     </script>
     <style>
-        /* Esconde barra de rolagem horizontal mantendo funcionalidade */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -65,14 +64,16 @@
                     <i class="fa-solid fa-burger text-4xl sm:text-5xl"></i>
                 </div>
                 <div>
-                    <div class="inline-flex items-center gap-2 bg-white/20 dark:bg-zinc-800/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight">
-                        <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span> Aberto agora • Entrega e Retirada
+                    <!-- STATUS DE ABERTO/FECHADO AUTOMÁTICO (19h às 00h) -->
+                    <div id="store-status-badge" class="inline-flex items-center gap-2 bg-white/20 dark:bg-zinc-800/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight">
+                        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span> 
+                        <span id="status-text">Verificando horário...</span>
                     </div>
                     <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm">
                         Dalva <span class="text-brand-yellow">Lanches</span>
                     </h1>
                     <p class="text-orange-100 dark:text-zinc-300 text-sm sm:text-base mt-1.5 max-w-md leading-relaxed">
-                        Lanches tradicionais e especiais preparados com muito capricho para você!
+                        Lanches tradicionais e especiais preparados com muito capricho para você! (Das 19h às 00h)
                     </p>
                 </div>
             </div>
@@ -82,7 +83,7 @@
                 <div class="bg-white/15 dark:bg-zinc-800/80 backdrop-blur-md rounded-2xl p-4 border border-white/20 dark:border-zinc-700 text-sm sm:text-base text-white flex flex-row sm:flex-col justify-around sm:justify-start gap-3">
                     <div class="flex items-center gap-2">
                         <i class="fa-regular fa-clock text-brand-yellow text-base"></i>
-                        <span class="font-medium">30 - 45 min</span>
+                        <span class="font-medium">19:00 às 00:00</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-motorcycle text-brand-yellow text-base"></i>
@@ -99,11 +100,11 @@
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-sliders text-brand-yellow text-lg"></i>
-                    <h2 class="font-display font-bold text-base sm:text-lg">Painel de Gestão (Disponibilidade)</h2>
+                    <h2 class="font-display font-bold text-base sm:text-lg">Painel de Gestão (Banco Firebase)</h2>
                 </div>
                 <button onclick="toggleAdminPanel()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-xl text-zinc-200 font-semibold">Fechar ✕</button>
             </div>
-            <p class="text-xs sm:text-sm text-zinc-400">Toque em um item abaixo para alternar entre <span class="text-green-400 font-bold">Disponível</span> e <span class="text-red-400 font-bold">Esgotado</span>.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Toque em um item abaixo para alternar entre <span class="text-green-400 font-bold">Disponível</span> e <span class="text-red-400 font-bold">Esgotado</span>. A alteração atualiza na hora para todos os clientes.</p>
             <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
                 <!-- Gerado por JS -->
             </div>
@@ -167,7 +168,12 @@
         </div>
 
         <!-- Container do Cardápio -->
-        <div id="menu-container" class="space-y-9 sm:space-y-10"></div>
+        <div id="menu-container" class="space-y-9 sm:space-y-10">
+            <div class="text-center py-12 text-gray-500 dark:text-zinc-400">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-orange mb-3"></i>
+                <p>Carregando cardápio...</p>
+            </div>
+        </div>
 
         <!-- Mensagem de busca vazia -->
         <div id="empty-search" class="hidden text-center py-12 bg-white dark:bg-zinc-900 rounded-3xl border border-orange-100 dark:border-zinc-800">
@@ -187,7 +193,7 @@
         </button>
     </footer>
 
-    <!-- Barra Flutuante Inferior (Otimizada para Polegar no Celular) -->
+    <!-- Barra Flutuante Inferior -->
     <div id="floating-cart" class="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-40 max-w-3xl mx-auto transform translate-y-36 transition-transform duration-300">
         <div class="bg-gray-900 dark:bg-zinc-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-brand-yellow flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -440,12 +446,51 @@
         <span id="toast-message" class="text-sm font-medium">Item adicionado!</span>
     </div>
 
+    <!-- SDKs do Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <!-- Script de Lógica do Cardápio -->
     <script>
+        // CONFIGURAÇÃO DO FIREBASE (DALVA LANCHES)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAnpFfBWC-TIAQ9m1XIa8xg-ycMn7Q85fU",
+            authDomain: "dalva-lanches.firebaseapp.com",
+            projectId: "dalva-lanches",
+            storageBucket: "dalva-lanches.firebasestorage.app",
+            messagingSenderId: "848986919609",
+            appId: "1:848986919609:web:d71aaec642baadffcec168"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
         const CONFIG = {
             whatsappNumber: "5513988259520",
             storeName: "Dalva Lanches"
         };
+
+        // VERIFICAÇÃO AUTOMÁTICA DE HORÁRIO (Das 19:00 às 00:00 - Horário de Brasília)
+        function checkStoreOpenStatus() {
+            const statusBadge = document.getElementById('store-status-badge');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+
+            const agora = new Date();
+            const horaBrasiliaStr = agora.toLocaleString("en-US", {timeZone: "America/Sao_Paulo"});
+            const horaAtual = new Date(horaBrasiliaStr).getHours();
+            const abertoAgora = (horaAtual >= 19 && horaAtual <= 23);
+
+            if (abertoAgora) {
+                statusDot.className = "w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse";
+                statusText.textContent = "Aberto agora • Das 19h às 00h";
+                statusBadge.className = "inline-flex items-center gap-2 bg-white/20 dark:bg-zinc-800/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight";
+            } else {
+                statusDot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                statusText.textContent = "Fechado no momento (Abriremos às 19h)";
+                statusBadge.className = "inline-flex items-center gap-2 bg-red-900/80 dark:bg-red-950/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-red-200";
+            }
+        }
 
         // GERENCIAMENTO DE TELA PRETA (DARK MODE)
         function initDarkMode() {
@@ -530,31 +575,50 @@
 
         let menuData = [];
 
-        function loadMenuData() {
-            const savedAvailability = localStorage.getItem('dalva_menu_availability');
-            if (savedAvailability) {
-                try {
-                    const statusMap = JSON.parse(savedAvailability);
-                    menuData = defaultMenuData.map(item => {
-                        if (statusMap[item.id] !== undefined) {
-                            item.disponivel = statusMap[item.id];
-                        }
-                        return item;
+        // CARREGAR E SINCRONIZAR EM TEMPO REAL COM O FIRESTORE
+        async function initFirebaseMenu() {
+            try {
+                // Verifica se a coleção 'cardapio' já possui itens no Firestore
+                const initialSnapshot = await db.collection("cardapio").limit(1).get();
+                
+                if (initialSnapshot.empty) {
+                    // Se o banco estiver vazio, envia todos os itens padrão pela primeira vez
+                    const batch = db.batch();
+                    defaultMenuData.forEach(item => {
+                        const docRef = db.collection("cardapio").doc(String(item.id));
+                        batch.set(docRef, item);
                     });
-                } catch(e) {
-                    menuData = [...defaultMenuData];
+                    await batch.commit();
+                    console.log("Cardápio inicial salvo no Firebase!");
                 }
-            } else {
-                menuData = [...defaultMenuData];
-            }
-        }
 
-        function saveMenuAvailability() {
-            const statusMap = {};
-            menuData.forEach(item => {
-                statusMap[item.id] = item.disponivel;
-            });
-            localStorage.setItem('dalva_menu_availability', JSON.stringify(statusMap));
+                // Escuta mudanças em tempo real
+                db.collection("cardapio").orderBy("id").onSnapshot((snapshot) => {
+                    menuData = [];
+                    snapshot.forEach(doc => {
+                        menuData.push(doc.data());
+                    });
+                    
+                    // Mantém filtro/busca se estiver digitando ou renderiza normal
+                    const searchTerm = document.getElementById('search-input').value.trim();
+                    if (searchTerm) {
+                        searchItems();
+                    } else {
+                        renderMenu();
+                    }
+
+                    // Se o painel admin estiver aberto, atualiza a lista dele também
+                    if (!document.getElementById('admin-panel').classList.contains('hidden')) {
+                        renderAdminItems();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Erro ao conectar com o Firestore:", error);
+                showToast("⚠️ Usando cardápio local (verifique as regras do Firebase).");
+                menuData = [...defaultMenuData];
+                renderMenu();
+            }
         }
 
         const categoryTitles = {
@@ -711,14 +775,20 @@
             });
         }
 
-        function toggleItemAvailability(id) {
+        // ATUALIZA DISPONIBILIDADE DIRETAMENTE NO FIREBASE
+        async function toggleItemAvailability(id) {
             const item = menuData.find(p => p.id === id);
             if (item) {
-                item.disponivel = !item.disponivel;
-                saveMenuAvailability();
-                renderAdminItems();
-                renderMenu();
-                showToast(`Status de "${item.name}" atualizado!`);
+                const novoStatus = !item.disponivel;
+                try {
+                    await db.collection("cardapio").doc(String(id)).update({
+                        disponivel: novoStatus
+                    });
+                    showToast(`Status de "${item.name}" atualizado no Firebase!`);
+                } catch (error) {
+                    console.error("Erro ao atualizar no Firebase:", error);
+                    showToast("⚠️ Erro ao salvar no banco de dados!");
+                }
             }
         }
 
@@ -1186,8 +1256,8 @@
 
         window.onload = () => {
             initDarkMode();
-            loadMenuData();
-            renderMenu();
+            checkStoreOpenStatus();
+            initFirebaseMenu();
             checkSavedData();
             toggleChangeField();
         };
