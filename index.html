@@ -96,7 +96,7 @@
 
     <!-- PAINEL ADMINISTRATIVO (OCULTO POR PADRÃO) -->
     <div id="admin-panel" class="hidden bg-zinc-900 border-b-4 border-brand-yellow text-white py-5 px-4 shadow-2xl transition-all">
-        <div class="max-w-5xl mx-auto space-y-4">
+        <div class="max-w-5xl mx-auto space-y-5">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-sliders text-brand-yellow text-lg"></i>
@@ -104,9 +104,22 @@
                 </div>
                 <button onclick="toggleAdminPanel()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-xl text-zinc-200 font-semibold">Fechar ✕</button>
             </div>
-            <p class="text-xs sm:text-sm text-zinc-400">Toque em um item abaixo para alternar entre <span class="text-green-400 font-bold">Disponível</span> e <span class="text-red-400 font-bold">Esgotado</span>. A alteração atualiza na hora para todos os clientes.</p>
-            <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
-                <!-- Gerado por JS -->
+            
+            <!-- SEÇÃO DE ACRÉSCIMOS NO PAINEL ADMIN -->
+            <div class="space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🧀 Gerenciar Acréscimos (Disponível / Sem Estoque)</h3>
+                <div id="admin-addons-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                    <!-- Gerado por JS -->
+                </div>
+            </div>
+
+            <!-- SEÇÃO DE LANCHES NO PAINEL ADMIN -->
+            <div class="space-y-2.5 pt-2 border-t border-zinc-800">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Bebidas</h3>
+                <p class="text-xs text-zinc-400">Toque em um item abaixo para alternar entre <span class="text-green-400 font-bold">Disponível</span> e <span class="text-red-400 font-bold">Esgotado</span>.</p>
+                <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                    <!-- Gerado por JS -->
+                </div>
             </div>
         </div>
     </div>
@@ -227,40 +240,12 @@
             
             <p id="modal-item-desc" class="text-sm text-gray-600 dark:text-zinc-300 leading-relaxed"></p>
             
+            <!-- SEÇÃO DINÂMICA DE ACRÉSCIMOS DO FIREBASE -->
             <div id="acrescimos-section" class="space-y-2.5">
                 <label class="block text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider">Acréscimos</label>
-                
-                <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" id="add-cheddar" onchange="updateCustomizeTotal()" class="w-5 h-5 text-brand-orange rounded accent-brand-orange">
-                        <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">Cheddar</span>
-                    </div>
-                    <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ R$ 5,00</span>
-                </label>
-
-                <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" id="add-catupiry" onchange="updateCustomizeTotal()" class="w-5 h-5 text-brand-orange rounded accent-brand-orange">
-                        <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">Catupiry</span>
-                    </div>
-                    <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ R$ 5,00</span>
-                </label>
-
-                <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" id="add-fritas" onchange="updateCustomizeTotal()" class="w-5 h-5 text-brand-orange rounded accent-brand-orange">
-                        <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">Fritas</span>
-                    </div>
-                    <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ R$ 3,00</span>
-                </label>
-
-                <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" id="add-hamburguer" onchange="updateCustomizeTotal()" class="w-5 h-5 text-brand-orange rounded accent-brand-orange">
-                        <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">Hambúrguer Caseiro</span>
-                    </div>
-                    <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ R$ 10,00</span>
-                </label>
+                <div id="acrescimos-list" class="space-y-2.5">
+                    <!-- Preenchido automaticamente pelo Firebase -->
+                </div>
             </div>
 
             <div id="obs-section">
@@ -524,6 +509,14 @@
             }
         }
 
+        // ACRÉSCIMOS PADRÃO (CASO AINDA NÃO EXISTAM NO FIREBASE)
+        const defaultAddonsData = [
+            { id: "cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1 },
+            { id: "catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2 },
+            { id: "fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3 },
+            { id: "hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4 }
+        ];
+
         const defaultMenuData = [
             // LANCHES NORMAIS (TRADICIONAIS)
             { id: 1, category: "lanches-normais", name: "Misto", description: "Pão, molhos, ervilha, milho, queijo e presunto.", price: 12.00, badge: "", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80", disponivel: true },
@@ -574,32 +567,40 @@
         ];
 
         let menuData = [];
+        let addonsData = [];
 
-        // CARREGAR E SINCRONIZAR EM TEMPO REAL COM O FIRESTORE
+        // CARREGAR E SINCRONIZAR EM TEMPO REAL COM O FIRESTORE (CARDÁPIO E ACRÉSCIMOS)
         async function initFirebaseMenu() {
             try {
-                // Verifica se a coleção 'cardapio' já possui itens no Firestore
+                // 1. Verifica coleção 'cardapio'
                 const initialSnapshot = await db.collection("cardapio").limit(1).get();
-                
                 if (initialSnapshot.empty) {
-                    // Se o banco estiver vazio, envia todos os itens padrão pela primeira vez
                     const batch = db.batch();
                     defaultMenuData.forEach(item => {
                         const docRef = db.collection("cardapio").doc(String(item.id));
                         batch.set(docRef, item);
                     });
                     await batch.commit();
-                    console.log("Cardápio inicial salvo no Firebase!");
                 }
 
-                // Escuta mudanças em tempo real
+                // 2. Verifica coleção 'acrescimos'
+                const addonsSnapshot = await db.collection("acrescimos").limit(1).get();
+                if (addonsSnapshot.empty) {
+                    const batchAddons = db.batch();
+                    defaultAddonsData.forEach(addon => {
+                        const docRef = db.collection("acrescimos").doc(String(addon.id));
+                        batchAddons.set(docRef, addon);
+                    });
+                    await batchAddons.commit();
+                }
+
+                // Escuta mudanças do cardápio em tempo real
                 db.collection("cardapio").orderBy("id").onSnapshot((snapshot) => {
                     menuData = [];
                     snapshot.forEach(doc => {
                         menuData.push(doc.data());
                     });
                     
-                    // Mantém filtro/busca se estiver digitando ou renderiza normal
                     const searchTerm = document.getElementById('search-input').value.trim();
                     if (searchTerm) {
                         searchItems();
@@ -607,16 +608,30 @@
                         renderMenu();
                     }
 
-                    // Se o painel admin estiver aberto, atualiza a lista dele também
                     if (!document.getElementById('admin-panel').classList.contains('hidden')) {
                         renderAdminItems();
                     }
                 });
 
+                // Escuta mudanças dos acréscimos em tempo real
+                db.collection("acrescimos").onSnapshot((snapshot) => {
+                    addonsData = [];
+                    snapshot.forEach(doc => {
+                        addonsData.push({ id: doc.id, ...doc.data() });
+                    });
+                    // Ordena pela ordem definida (ou nome)
+                    addonsData.sort((a, b) => (a.ordem || 99) - (b.ordem || 99));
+
+                    if (!document.getElementById('admin-panel').classList.contains('hidden')) {
+                        renderAdminAddons();
+                    }
+                });
+
             } catch (error) {
                 console.error("Erro ao conectar com o Firestore:", error);
-                showToast("⚠️ Usando cardápio local (verifique as regras do Firebase).");
+                showToast("⚠️ Usando dados locais (verifique as regras do Firebase).");
                 menuData = [...defaultMenuData];
+                addonsData = [...defaultAddonsData];
                 renderMenu();
             }
         }
@@ -643,7 +658,7 @@
         let deliveryFee = 0;
 
         function formatCurrency(value) {
-            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
         function renderMenu(itemsToRender = menuData) {
@@ -735,6 +750,7 @@
             const panel = document.getElementById('admin-panel');
             panel.classList.toggle('hidden');
             if (!panel.classList.contains('hidden')) {
+                renderAdminAddons();
                 renderAdminItems();
             }
         }
@@ -744,11 +760,52 @@
             if (senha === "123456") {
                 let panel = document.getElementById('admin-panel');
                 panel.classList.remove('hidden');
+                renderAdminAddons();
                 renderAdminItems();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 showToast("🔐 Painel Admin desbloqueado!");
             } else if (senha !== null) {
                 alert("Senha incorreta!");
+            }
+        }
+
+        // RENDERIZA ACRÉSCIMOS NO PAINEL ADMIN
+        function renderAdminAddons() {
+            const list = document.getElementById('admin-addons-list');
+            list.innerHTML = '';
+
+            addonsData.forEach(addon => {
+                const btn = document.createElement('div');
+                btn.className = `p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${addon.disponivel ? 'bg-green-950/50 border-green-600/60' : 'bg-red-950/50 border-red-600/60'}`;
+                
+                btn.innerHTML = `
+                    <div class="truncate">
+                        <p class="text-sm font-bold truncate text-white">${addon.name} (${formatCurrency(addon.price)})</p>
+                        <span class="text-xs ${addon.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">
+                            ${addon.disponivel ? '● Disponível' : '● Sem Estoque'}
+                        </span>
+                    </div>
+                    <button onclick="toggleAddonAvailability('${addon.id}')" class="text-xs px-3 py-1.5 rounded-lg ${addon.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">
+                        ${addon.disponivel ? 'Esgotar' : 'Ativar'}
+                    </button>
+                `;
+                list.appendChild(btn);
+            });
+        }
+
+        async function toggleAddonAvailability(id) {
+            const addon = addonsData.find(a => String(a.id) === String(id));
+            if (addon) {
+                const novoStatus = !addon.disponivel;
+                try {
+                    await db.collection("acrescimos").doc(String(id)).update({
+                        disponivel: novoStatus
+                    });
+                    showToast(`Acréscimo "${addon.name}" atualizado!`);
+                } catch (error) {
+                    console.error("Erro ao atualizar acréscimo:", error);
+                    showToast("⚠️ Erro ao salvar no Firebase!");
+                }
             }
         }
 
@@ -775,7 +832,7 @@
             });
         }
 
-        // ATUALIZA DISPONIBILIDADE DIRETAMENTE NO FIREBASE
+        // ATUALIZA DISPONIBILIDADE DO LANCHE DIRETAMENTE NO FIREBASE
         async function toggleItemAvailability(id) {
             const item = menuData.find(p => p.id === id);
             if (item) {
@@ -790,6 +847,38 @@
                     showToast("⚠️ Erro ao salvar no banco de dados!");
                 }
             }
+        }
+
+        // RENDERIZA OS ACRÉSCIMOS DENTRO DO MODAL DO CLIENTE
+        function renderAddonsInModal() {
+            const list = document.getElementById('acrescimos-list');
+            list.innerHTML = '';
+
+            addonsData.forEach(addon => {
+                if (!addon.disponivel) {
+                    // Se estiver sem estoque / esgotado, mostra riscado e bloqueado
+                    list.innerHTML += `
+                        <div class="flex items-center justify-between p-3.5 bg-gray-100 dark:bg-zinc-800/40 rounded-xl border border-gray-200 dark:border-zinc-800 opacity-60 cursor-not-allowed">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" disabled class="w-5 h-5 rounded">
+                                <span class="text-sm sm:text-base font-semibold text-gray-500 dark:text-zinc-500 line-through">${addon.name}</span>
+                            </div>
+                            <span class="text-xs font-bold text-red-500 uppercase bg-red-100 dark:bg-red-950/60 px-2.5 py-0.5 rounded-full">Esgotado</span>
+                        </div>
+                    `;
+                } else {
+                    // Se estiver disponível, permite marcar e soma o valor do Firebase
+                    list.innerHTML += `
+                        <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" data-addon-id="${addon.id}" onchange="updateCustomizeTotal()" class="addon-checkbox w-5 h-5 text-brand-orange rounded accent-brand-orange">
+                                <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">${addon.name}</span>
+                            </div>
+                            <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ ${formatCurrency(addon.price)}</span>
+                        </label>
+                    `;
+                }
+            });
         }
 
         function openCustomizeModal(id) {
@@ -808,10 +897,7 @@
             } else {
                 acrescimosSec.classList.remove('hidden');
                 obsSec.classList.remove('hidden');
-                document.getElementById('add-cheddar').checked = false;
-                document.getElementById('add-catupiry').checked = false;
-                document.getElementById('add-fritas').checked = false;
-                document.getElementById('add-hamburguer').checked = false;
+                renderAddonsInModal();
                 document.getElementById('customize-obs').value = '';
             }
 
@@ -828,13 +914,16 @@
 
         function updateCustomizeTotal() {
             if (!selectedProductForCustomize) return;
-            let total = selectedProductForCustomize.price;
+            let total = Number(selectedProductForCustomize.price);
             
             if (selectedProductForCustomize.category !== 'bebidas') {
-                if (document.getElementById('add-cheddar').checked) total += 5.00;
-                if (document.getElementById('add-catupiry').checked) total += 5.00;
-                if (document.getElementById('add-fritas').checked) total += 3.00;
-                if (document.getElementById('add-hamburguer').checked) total += 10.00;
+                document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
+                    const addonId = cb.getAttribute('data-addon-id');
+                    const addon = addonsData.find(a => String(a.id) === String(addonId));
+                    if (addon) {
+                        total += Number(addon.price);
+                    }
+                });
             }
 
             document.getElementById('modal-item-price').textContent = formatCurrency(total);
@@ -843,20 +932,20 @@
         function confirmAddToCart() {
             if (!selectedProductForCustomize) return;
             
-            let finalPrice = selectedProductForCustomize.price;
+            let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
 
             if (selectedProductForCustomize.category !== 'bebidas') {
-                const hasCheddar = document.getElementById('add-cheddar').checked;
-                const hasCatupiry = document.getElementById('add-catupiry').checked;
-                const hasFritas = document.getElementById('add-fritas').checked;
-                const hasHamburguer = document.getElementById('add-hamburguer').checked;
-                const obsText = document.getElementById('customize-obs').value.trim();
+                document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
+                    const addonId = cb.getAttribute('data-addon-id');
+                    const addon = addonsData.find(a => String(a.id) === String(addonId));
+                    if (addon) {
+                        finalPrice += Number(addon.price);
+                        customDetails.push(`+ ${addon.name} (${formatCurrency(addon.price)})`);
+                    }
+                });
 
-                if (hasCheddar) { finalPrice += 5.00; customDetails.push("+ Cheddar (R$ 5,00)"); }
-                if (hasCatupiry) { finalPrice += 5.00; customDetails.push("+ Catupiry (R$ 5,00)"); }
-                if (hasFritas) { finalPrice += 3.00; customDetails.push("+ Fritas (R$ 3,00)"); }
-                if (hasHamburguer) { finalPrice += 10.00; customDetails.push("+ Hambúrguer Caseiro (R$ 10,00)"); }
+                const obsText = document.getElementById('customize-obs').value.trim();
                 if (obsText) { customDetails.push(`Obs: ${obsText}`); }
             }
 
