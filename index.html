@@ -619,7 +619,6 @@
                     snapshot.forEach(doc => {
                         addonsData.push({ id: doc.id, ...doc.data() });
                     });
-                    // Ordena pela ordem definida (ou nome)
                     addonsData.sort((a, b) => (a.ordem || 99) - (b.ordem || 99));
 
                     if (!document.getElementById('admin-panel').classList.contains('hidden')) {
@@ -769,7 +768,6 @@
             }
         }
 
-        // RENDERIZA ACRÉSCIMOS NO PAINEL ADMIN
         function renderAdminAddons() {
             const list = document.getElementById('admin-addons-list');
             list.innerHTML = '';
@@ -832,7 +830,6 @@
             });
         }
 
-        // ATUALIZA DISPONIBILIDADE DO LANCHE DIRETAMENTE NO FIREBASE
         async function toggleItemAvailability(id) {
             const item = menuData.find(p => p.id === id);
             if (item) {
@@ -849,14 +846,12 @@
             }
         }
 
-        // RENDERIZA OS ACRÉSCIMOS DENTRO DO MODAL DO CLIENTE
         function renderAddonsInModal() {
             const list = document.getElementById('acrescimos-list');
             list.innerHTML = '';
 
             addonsData.forEach(addon => {
                 if (!addon.disponivel) {
-                    // Se estiver sem estoque / esgotado, mostra riscado e bloqueado
                     list.innerHTML += `
                         <div class="flex items-center justify-between p-3.5 bg-gray-100 dark:bg-zinc-800/40 rounded-xl border border-gray-200 dark:border-zinc-800 opacity-60 cursor-not-allowed">
                             <div class="flex items-center gap-3">
@@ -867,7 +862,6 @@
                         </div>
                     `;
                 } else {
-                    // Se estiver disponível, permite marcar e soma o valor do Firebase
                     list.innerHTML += `
                         <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
                             <div class="flex items-center gap-3">
@@ -891,7 +885,10 @@
             const acrescimosSec = document.getElementById('acrescimos-section');
             const obsSec = document.getElementById('obs-section');
 
-            if (selectedProductForCustomize.category === 'bebidas') {
+            // APENAS EXIBE ACRÉSCIMOS SE FOR LANCHE (Tradicionais ou Especiais)
+            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
+
+            if (!ehLanche) {
                 acrescimosSec.classList.add('hidden');
                 obsSec.classList.add('hidden');
             } else {
@@ -916,7 +913,8 @@
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
             
-            if (selectedProductForCustomize.category !== 'bebidas') {
+            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
+            if (ehLanche) {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -935,7 +933,8 @@
             let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
 
-            if (selectedProductForCustomize.category !== 'bebidas') {
+            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
+            if (ehLanche) {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
