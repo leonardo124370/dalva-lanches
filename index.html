@@ -13,7 +13,6 @@
     
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -43,36 +42,28 @@
         }
     </style>
 </head>
-<body class="bg-brand-cream dark:bg-zinc-950 text-gray-800 dark:text-zinc-100 antialiased pb-32 transition-colors duration-300">
+<body class="bg-brand-cream text-gray-800 antialiased pb-32 transition-colors duration-300">
 
     <!-- Cabeçalho da Lanchonete -->
-    <header class="bg-gradient-to-r from-brand-orange to-orange-600 dark:from-zinc-900 dark:to-zinc-900 dark:border-b dark:border-zinc-800 text-white shadow-lg relative overflow-hidden">
-        <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand-yellow rounded-full opacity-20 dark:opacity-10 blur-xl"></div>
-        <div class="absolute left-10 -bottom-12 w-32 h-32 bg-brand-yellow rounded-full opacity-20 dark:opacity-10 blur-lg"></div>
+    <header class="bg-gradient-to-r from-brand-orange to-orange-600 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand-yellow rounded-full opacity-20 blur-xl"></div>
+        <div class="absolute left-10 -bottom-12 w-32 h-32 bg-brand-yellow rounded-full opacity-20 blur-lg"></div>
 
-        <!-- Botão de Alternar Tema (Claro / Tela Preta) no canto superior direito -->
-        <div class="max-w-5xl mx-auto px-4 pt-4 flex justify-end relative z-20">
-            <button onclick="toggleDarkMode()" aria-label="Alternar Tela Preta" class="bg-black/25 hover:bg-black/40 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 border border-white/20 dark:border-zinc-700 shadow-sm transition-all">
-                <i id="theme-icon" class="fa-solid fa-moon text-brand-yellow"></i>
-                <span id="theme-text">Tela Preta</span>
-            </button>
-        </div>
-
-        <div class="max-w-5xl mx-auto px-4 pb-8 pt-3 sm:py-8 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="max-w-5xl mx-auto px-4 pb-8 pt-8 sm:py-8 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
             <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-brand-yellow text-brand-orangeDark rounded-2xl flex items-center justify-center shadow-md transform -rotate-3 border-4 border-white dark:border-zinc-800 shrink-0">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-brand-yellow text-brand-orangeDark rounded-2xl flex items-center justify-center shadow-md transform -rotate-3 border-4 border-white shrink-0">
                     <i class="fa-solid fa-burger text-4xl sm:text-5xl"></i>
                 </div>
                 <div>
                     <!-- STATUS DE ABERTO/FECHADO AUTOMÁTICO (19h às 00h) -->
-                    <div id="store-status-badge" class="inline-flex items-center gap-2 bg-white/20 dark:bg-zinc-800/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight">
+                    <div id="store-status-badge" class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight">
                         <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span> 
                         <span id="status-text">Verificando horário...</span>
                     </div>
                     <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm">
                         Dalva <span class="text-brand-yellow">Lanches</span>
                     </h1>
-                    <p class="text-orange-100 dark:text-zinc-300 text-sm sm:text-base mt-1.5 max-w-md leading-relaxed">
+                    <p class="text-orange-100 text-sm sm:text-base mt-1.5 max-w-md leading-relaxed">
                         Lanches tradicionais e especiais preparados com muito capricho para você! (Das 19h às 00h)
                     </p>
                 </div>
@@ -80,7 +71,7 @@
 
             <!-- Informações Rápidas -->
             <div class="w-full sm:w-auto flex flex-col gap-2">
-                <div class="bg-white/15 dark:bg-zinc-800/80 backdrop-blur-md rounded-2xl p-4 border border-white/20 dark:border-zinc-700 text-sm sm:text-base text-white flex flex-row sm:flex-col justify-around sm:justify-start gap-3">
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-sm sm:text-base text-white flex flex-row sm:flex-col justify-around sm:justify-start gap-3">
                     <div class="flex items-center gap-2">
                         <i class="fa-regular fa-clock text-brand-yellow text-base"></i>
                         <span class="font-medium">19:00 às 00:00</span>
@@ -125,25 +116,25 @@
     </div>
 
     <!-- Barra de Navegação de Categorias -->
-    <nav class="sticky top-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md shadow-sm border-b border-orange-100 dark:border-zinc-800 transition-colors">
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-orange-100 transition-colors">
         <div class="max-w-5xl mx-auto px-3 sm:px-4">
             <div class="flex items-center gap-2.5 overflow-x-auto py-3.5 no-scrollbar" id="category-nav">
                 <button onclick="filterCategory('todos')" data-cat="todos" class="cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20">
                     🍽️ Todos
                 </button>
-                <button onclick="filterCategory('lanches-normais')" data-cat="lanches-normais" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900">
+                <button onclick="filterCategory('lanches-normais')" data-cat="lanches-normais" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🥪 Tradicionais
                 </button>
-                <button onclick="filterCategory('hamburgueres')" data-cat="hamburgueres" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900">
+                <button onclick="filterCategory('hamburgueres')" data-cat="hamburgueres" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🍔 Especiais (c/ Fritas)
                 </button>
-                <button onclick="filterCategory('porcoes')" data-cat="porcoes" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900">
+                <button onclick="filterCategory('porcoes')" data-cat="porcoes" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🍟 Porções
                 </button>
-                <button onclick="filterCategory('bebidas')" data-cat="bebidas" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900">
+                <button onclick="filterCategory('bebidas')" data-cat="bebidas" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🥤 Bebidas
                 </button>
-                <button onclick="filterCategory('Pastel')" data-cat="Pastel" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900">
+                <button onclick="filterCategory('Pastel')" data-cat="Pastel" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">
                     🥟 Pastel
                 </button>
             </div>
@@ -155,7 +146,7 @@
         
         <!-- BOTÃO GRANDE DO ÚLTIMO PEDIDO -->
         <div id="home-repeat-container" class="mb-6 hidden">
-            <button onclick="repeatLastOrderQuick()" class="w-full bg-gradient-to-r from-brand-yellow to-yellow-400 hover:from-yellow-400 hover:to-yellow-500 active:scale-[0.99] text-gray-900 border-2 border-orange-300 dark:border-yellow-500 rounded-3xl p-4 sm:p-5 shadow-lg transition-all flex items-center justify-between gap-3 sm:gap-4 group">
+            <button onclick="repeatLastOrderQuick()" class="w-full bg-gradient-to-r from-brand-yellow to-yellow-400 hover:from-yellow-400 hover:to-yellow-500 active:scale-[0.99] text-gray-900 border-2 border-orange-300 rounded-3xl p-4 sm:p-5 shadow-lg transition-all flex items-center justify-between gap-3 sm:gap-4 group">
                 <div class="flex items-center gap-3 sm:gap-4 text-left">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-brand-orange text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-md group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-rotate-right text-brand-yellow"></i>
@@ -176,39 +167,39 @@
         <!-- Barra de Busca Rápida -->
         <div class="mb-7 relative">
             <input type="text" id="search-input" onkeyup="searchItems()" placeholder="Buscar lanche, ingrediente ou bebida..." 
-                class="w-full pl-12 pr-4 py-4 bg-white dark:bg-zinc-900 rounded-2xl border-2 border-orange-100 dark:border-zinc-800 focus:border-brand-orange dark:focus:border-brand-orange focus:outline-none shadow-sm text-base text-gray-800 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 transition-colors">
+                class="w-full pl-12 pr-4 py-4 bg-white rounded-2xl border-2 border-orange-100 focus:border-brand-orange focus:outline-none shadow-sm text-base text-gray-800 placeholder-gray-400 transition-colors">
             <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-brand-orange text-lg"></i>
         </div>
 
         <!-- Container do Cardápio -->
         <div id="menu-container" class="space-y-9 sm:space-y-10">
-            <div class="text-center py-12 text-gray-500 dark:text-zinc-400">
+            <div class="text-center py-12 text-gray-500">
                 <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-orange mb-3"></i>
                 <p>Carregando cardápio...</p>
             </div>
         </div>
 
         <!-- Mensagem de busca vazia -->
-        <div id="empty-search" class="hidden text-center py-12 bg-white dark:bg-zinc-900 rounded-3xl border border-orange-100 dark:border-zinc-800">
-            <div class="w-16 h-16 bg-brand-yellowLight dark:bg-zinc-800 text-brand-orange rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+        <div id="empty-search" class="hidden text-center py-12 bg-white rounded-3xl border border-orange-100">
+            <div class="w-16 h-16 bg-brand-yellowLight text-brand-orange rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
                 <i class="fa-solid fa-face-sad-tear"></i>
             </div>
-            <h3 class="font-display font-bold text-lg text-gray-800 dark:text-zinc-100">Nenhum item encontrado</h3>
-            <p class="text-gray-500 dark:text-zinc-400 text-sm mt-1">Tente buscar por outro termo ou limpe o filtro.</p>
+            <h3 class="font-display font-bold text-lg text-gray-800">Nenhum item encontrado</h3>
+            <p class="text-gray-500 text-sm mt-1">Tente buscar por outro termo ou limpe o filtro.</p>
         </div>
 
     </main>
 
     <!-- Rodapé Discreto com o Acesso Admin no Canto Direito -->
     <footer class="max-w-5xl mx-auto px-4 py-6 flex justify-end">
-        <button onclick="abrirPainelSecreto()" style="opacity: 0.2; font-size: 11px;" class="text-gray-500 dark:text-zinc-400 hover:opacity-100 transition-opacity p-2">
+        <button onclick="abrirPainelSecreto()" style="opacity: 0.2; font-size: 11px;" class="text-gray-500 hover:opacity-100 transition-opacity p-2">
             painel
         </button>
     </footer>
 
     <!-- Barra Flutuante Inferior -->
     <div id="floating-cart" class="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-40 max-w-3xl mx-auto transform translate-y-36 transition-transform duration-300">
-        <div class="bg-gray-900 dark:bg-zinc-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-brand-yellow flex items-center justify-between gap-3">
+        <div class="bg-gray-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-brand-yellow flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="relative bg-brand-orange text-white w-12 h-12 rounded-xl flex items-center justify-center font-display font-bold text-lg shadow-inner shrink-0">
                     <i class="fa-solid fa-bag-shopping"></i>
@@ -232,31 +223,31 @@
     <!-- Modal de Personalização do Lanche -->
     <div id="customize-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeCustomizeModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
-        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-gray-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-gray-200 dark:border-zinc-800 pb-3">
-                <h3 id="modal-item-title" class="font-display font-bold text-lg sm:text-xl text-gray-900 dark:text-white">Personalizar Lanche</h3>
-                <button onclick="closeCustomizeModal()" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 flex items-center justify-center text-base"><i class="fa-solid fa-xmark"></i></button>
+        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                <h3 id="modal-item-title" class="font-display font-bold text-lg sm:text-xl text-gray-900">Personalizar Item</h3>
+                <button onclick="closeCustomizeModal()" class="w-9 h-9 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-base"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
-            <p id="modal-item-desc" class="text-sm text-gray-600 dark:text-zinc-300 leading-relaxed"></p>
+            <p id="modal-item-desc" class="text-sm text-gray-600 leading-relaxed"></p>
             
             <!-- SEÇÃO DINÂMICA DE ACRÉSCIMOS DO FIREBASE -->
             <div id="acrescimos-section" class="space-y-2.5">
-                <label class="block text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider">Acréscimos</label>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Acréscimos / Adicionais</label>
                 <div id="acrescimos-list" class="space-y-2.5">
                     <!-- Preenchido automaticamente pelo Firebase -->
                 </div>
             </div>
 
             <div id="obs-section">
-                <label class="block text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase mb-1.5">Tirar ou Outros Ingredientes</label>
-                <input type="text" id="customize-obs" placeholder="Ex: Tirar cebola, sem milho..." class="w-full px-4 py-3 bg-gray-50 dark:bg-zinc-800 rounded-xl border border-gray-200 dark:border-zinc-700 text-base text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-zinc-500 focus:outline-none focus:border-brand-orange">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Tirar ou Outros Ingredientes</label>
+                <input type="text" id="customize-obs" placeholder="Ex: Tirar cebola, sem milho..." class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-orange">
             </div>
 
-            <div class="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between pt-3 border-t border-gray-200">
                 <div>
-                    <span class="text-xs text-gray-500 dark:text-zinc-400 block">Preço Final do Item</span>
-                    <span id="modal-item-price" class="font-display font-extrabold text-xl sm:text-2xl text-brand-orangeDark dark:text-brand-yellow">R$ 0,00</span>
+                    <span class="text-xs text-gray-500 block">Preço Final do Item</span>
+                    <span id="modal-item-price" class="font-display font-extrabold text-xl sm:text-2xl text-brand-orangeDark">R$ 0,00</span>
                 </div>
                 <button onclick="confirmAddToCart()" class="bg-brand-orange hover:bg-brand-orangeDark active:scale-95 text-white font-display font-bold px-6 py-3.5 rounded-xl shadow-md transition-all text-base">
                     Adicionar
@@ -269,9 +260,9 @@
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         
-        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-gray-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             
-            <div class="bg-brand-orange dark:bg-zinc-800 text-white px-5 py-4 flex items-center justify-between border-b border-orange-600 dark:border-zinc-700">
+            <div class="bg-brand-orange text-white px-5 py-4 flex items-center justify-between border-b border-orange-600">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-receipt text-brand-yellow text-xl"></i>
                     <h2 class="font-display font-bold text-lg sm:text-xl">Seu Pedido</h2>
@@ -284,7 +275,7 @@
             <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
                 <div id="cart-items-list" class="space-y-3"></div>
 
-                <div class="bg-brand-cream dark:bg-zinc-950 p-4 sm:p-5 rounded-2xl border border-orange-200 dark:border-zinc-800 space-y-4">
+                <div class="bg-brand-cream p-4 sm:p-5 rounded-2xl border border-orange-200 space-y-4">
                     
                     <!-- BOTÃO RÁPIDO DENTRO DO MODAL -->
                     <div id="saved-container" class="hidden">
@@ -304,43 +295,43 @@
 
                     <!-- ESCOLHA ENTREGA OU RETIRADA -->
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase mb-2">Tipo de Pedido *</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-2">Tipo de Pedido *</label>
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="flex items-center justify-center gap-2 p-3.5 bg-white dark:bg-zinc-900 rounded-xl border-2 border-orange-200 dark:border-zinc-700 cursor-pointer font-bold text-sm sm:text-base text-gray-800 dark:text-zinc-100 has-[:checked]:border-brand-orange dark:has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 dark:has-[:checked]:bg-orange-950/30 transition-all">
+                            <label class="flex items-center justify-center gap-2 p-3.5 bg-white rounded-xl border-2 border-orange-200 cursor-pointer font-bold text-sm sm:text-base text-gray-800 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 transition-all">
                                 <input type="radio" name="order-type" value="entrega" checked onchange="toggleOrderType()" class="w-4 h-4 accent-brand-orange">
                                 <span>🛵 Entrega</span>
                             </label>
-                            <label class="flex items-center justify-center gap-2 p-3.5 bg-white dark:bg-zinc-900 rounded-xl border-2 border-orange-200 dark:border-zinc-700 cursor-pointer font-bold text-sm sm:text-base text-gray-800 dark:text-zinc-100 has-[:checked]:border-brand-orange dark:has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 dark:has-[:checked]:bg-orange-950/30 transition-all">
+                            <label class="flex items-center justify-center gap-2 p-3.5 bg-white rounded-xl border-2 border-orange-200 cursor-pointer font-bold text-sm sm:text-base text-gray-800 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50 transition-all">
                                 <input type="radio" name="order-type" value="retirada" onchange="toggleOrderType()" class="w-4 h-4 accent-brand-orange">
                                 <span>🛍️ Retirada</span>
                             </label>
                         </div>
                     </div>
 
-                    <h3 class="font-display font-bold text-sm text-brand-orangeDark dark:text-brand-yellow uppercase tracking-wider flex items-center gap-2 pt-2 border-t border-orange-200/60 dark:border-zinc-800">
+                    <h3 class="font-display font-bold text-sm text-brand-orangeDark uppercase tracking-wider flex items-center gap-2 pt-2 border-t border-orange-200/60">
                         <i class="fa-solid fa-user"></i> Identificação
                     </h3>
                     
                     <div>
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Seu Nome *</label>
-                        <input type="text" id="customer-name" placeholder="Ex: João Silva" class="w-full px-4 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base text-gray-900 dark:text-white">
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Seu Nome *</label>
+                        <input type="text" id="customer-name" placeholder="Ex: João Silva" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                     </div>
 
                     <div>
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Número de Telefone / WhatsApp *</label>
-                        <input type="tel" id="customer-phone" placeholder="Ex: (13) 99999-9999" class="w-full px-4 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base text-gray-900 dark:text-white">
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Número de Telefone / WhatsApp *</label>
+                        <input type="tel" id="customer-phone" placeholder="Ex: (13) 99999-9999" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                     </div>
 
                     <!-- BLOCO DE ENDEREÇO (SÓ APARECE SE FOR ENTREGA) -->
-                    <div id="delivery-address-section" class="space-y-4 pt-2 border-t border-orange-200/60 dark:border-zinc-800">
-                        <h3 class="font-display font-bold text-sm text-brand-orangeDark dark:text-brand-yellow uppercase tracking-wider flex items-center gap-2">
+                    <div id="delivery-address-section" class="space-y-4 pt-2 border-t border-orange-200/60">
+                        <h3 class="font-display font-bold text-sm text-brand-orangeDark uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-location-dot"></i> Endereço para Entrega
                         </h3>
 
                         <!-- Caixa de Seleção do Bairro -->
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Selecione o Bairro para Taxa *</label>
-                            <select id="delivery-neighborhood" onchange="updateDeliveryFee()" class="w-full px-3.5 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base font-bold text-gray-800 dark:text-white">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Selecione o Bairro para Taxa *</label>
+                            <select id="delivery-neighborhood" onchange="updateDeliveryFee()" class="w-full px-3.5 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base font-bold text-gray-800">
                                 <option value="">-- Selecione o Bairro --</option>
                                 <option value="Pae Cará">Pae Cará (R$ 7,00)</option>
                                 <option value="Itapema">Itapema (R$ 7,00)</option>
@@ -356,21 +347,21 @@
 
                         <!-- Endereço com Autocompletar Inteligente -->
                         <div class="relative">
-                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Endereço Completo (Rua, Número) *</label>
-                            <input type="text" id="customer-address" autocomplete="off" oninput="handleAddressInput()" placeholder="Ex: Rua dos Imigrantes, 123" class="w-full px-4 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base text-gray-900 dark:text-white">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Endereço Completo (Rua, Número) *</label>
+                            <input type="text" id="customer-address" autocomplete="off" oninput="handleAddressInput()" placeholder="Ex: Rua dos Imigrantes, 123" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                             <!-- Lista de Sugestões de Ruas -->
-                            <div id="address-suggestions" class="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-zinc-800 border border-orange-200 dark:border-zinc-700 rounded-xl shadow-lg hidden z-50 max-h-44 overflow-y-auto"></div>
+                            <div id="address-suggestions" class="absolute left-0 right-0 top-full mt-1 bg-white border border-orange-200 rounded-xl shadow-lg hidden z-50 max-h-44 overflow-y-auto"></div>
                         </div>
 
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Ponto de Referência</label>
-                            <input type="text" id="customer-reference" placeholder="Ex: Próximo à padaria, portão azul..." class="w-full px-4 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base text-gray-900 dark:text-white">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Ponto de Referência</label>
+                            <input type="text" id="customer-reference" placeholder="Ex: Próximo à padaria, portão azul..." class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                         </div>
                     </div>
 
-                    <div class="pt-2 border-t border-orange-200/60 dark:border-zinc-800">
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Forma de Pagamento *</label>
-                        <select id="payment-method" onchange="toggleChangeField()" class="w-full px-3.5 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base font-bold text-gray-800 dark:text-white">
+                    <div class="pt-2 border-t border-orange-200/60">
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Forma de Pagamento *</label>
+                        <select id="payment-method" onchange="toggleChangeField()" class="w-full px-3.5 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base font-bold text-gray-800">
                             <option value="PIX">PIX</option>
                             <option value="Cartão de Crédito">Cartão de Crédito</option>
                             <option value="Cartão de Débito">Cartão de Débito</option>
@@ -379,44 +370,44 @@
                     </div>
 
                     <!-- Caixa Informativa do PIX (CNPJ Dalva Lanches) -->
-                    <div id="pix-info-container" class="bg-white dark:bg-zinc-900 p-4 rounded-xl border border-orange-200 dark:border-zinc-700 space-y-2.5">
+                    <div id="pix-info-container" class="bg-white p-4 rounded-xl border border-orange-200 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase"><i class="fa-solid fa-qrcode text-brand-orange mr-1"></i> Chave Pix (CNPJ)</span>
-                            <span class="text-[11px] bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300 font-bold px-2.5 py-0.5 rounded-full">Dalva Lanches</span>
+                            <span class="text-xs font-bold text-gray-700 uppercase"><i class="fa-solid fa-qrcode text-brand-orange mr-1"></i> Chave Pix (CNPJ)</span>
+                            <span class="text-[11px] bg-green-100 text-green-800 font-bold px-2.5 py-0.5 rounded-full">Dalva Lanches</span>
                         </div>
-                        <div class="flex items-center justify-between bg-gray-50 dark:bg-zinc-950 p-2.5 rounded-lg border border-gray-200 dark:border-zinc-800">
-                            <span id="pix-cnpj-text" class="font-mono text-sm font-bold text-gray-800 dark:text-zinc-100">51741918000122</span>
+                        <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                            <span id="pix-cnpj-text" class="font-mono text-sm font-bold text-gray-800">51741918000122</span>
                             <button type="button" onclick="copyPixKey()" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
                                 <i class="fa-regular fa-copy"></i> Copiar
                             </button>
                         </div>
-                        <p class="text-xs text-gray-500 dark:text-zinc-400">Faça o Pix antes de enviar o pedido e envie o comprovante no WhatsApp!</p>
+                        <p class="text-xs text-gray-500">Faça o Pix antes de enviar o pedido e envie o comprovante no WhatsApp!</p>
                     </div>
 
                     <!-- Campo de Troco -->
                     <div id="change-container" class="hidden">
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1">Precisa de troco para quanto?</label>
-                        <input type="text" id="customer-change" placeholder="Ex: Troco para R$ 50,00 (ou Não precisa)" class="w-full px-4 py-3 bg-white dark:bg-zinc-900 rounded-xl border border-orange-200 dark:border-zinc-700 focus:border-brand-orange focus:outline-none text-base text-gray-900 dark:text-white">
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Precisa de troco para quanto?</label>
+                        <input type="text" id="customer-change" placeholder="Ex: Troco para R$ 50,00 (ou Não precisa)" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                     </div>
                 </div>
 
-                <div class="border-t border-dashed border-gray-300 dark:border-zinc-700 pt-4 space-y-2 text-sm sm:text-base">
-                    <div class="flex justify-between text-gray-600 dark:text-zinc-400">
+                <div class="border-t border-dashed border-gray-300 pt-4 space-y-2 text-sm sm:text-base">
+                    <div class="flex justify-between text-gray-600">
                         <span>Subtotal</span>
                         <span id="modal-subtotal" class="font-semibold">R$ 0,00</span>
                     </div>
-                    <div id="delivery-fee-row" class="flex justify-between text-gray-600 dark:text-zinc-400">
+                    <div id="delivery-fee-row" class="flex justify-between text-gray-600">
                         <span>Taxa de Entrega</span>
                         <span id="modal-delivery-fee" class="font-semibold">R$ 0,00</span>
                     </div>
-                    <div class="flex justify-between font-display font-extrabold text-xl text-gray-900 dark:text-white pt-2.5 border-t border-gray-200 dark:border-zinc-800">
+                    <div class="flex justify-between font-display font-extrabold text-xl text-gray-900 pt-2.5 border-t border-gray-200">
                         <span>Total Final</span>
-                        <span id="modal-total" class="text-brand-orangeDark dark:text-brand-yellow">R$ 0,00</span>
+                        <span id="modal-total" class="text-brand-orangeDark">R$ 0,00</span>
                     </div>
                 </div>
             </div>
 
-            <div class="p-4 bg-gray-50 dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800">
+            <div class="p-4 bg-gray-50 border-t border-gray-200">
                 <button onclick="sendOrderToWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-4 px-6 rounded-2xl shadow-lg shadow-green-600/25 transition-all flex items-center justify-center gap-3 text-base sm:text-lg">
                     <i class="fa-brands fa-whatsapp text-2xl"></i>
                     <span>Enviar Pedido via WhatsApp</span>
@@ -426,7 +417,7 @@
     </div>
 
     <!-- Notificação Toast -->
-    <div id="toast-notification" class="fixed top-16 left-4 right-4 sm:left-auto sm:right-4 z-50 bg-gray-900 dark:bg-zinc-800 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-brand-yellow flex items-center gap-3 transform -translate-y-32 sm:translate-y-0 sm:translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-notification" class="fixed top-16 left-4 right-4 sm:left-auto sm:right-4 z-50 bg-gray-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-brand-yellow flex items-center gap-3 transform -translate-y-32 sm:translate-y-0 sm:translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
         <i class="fa-solid fa-circle-check text-brand-yellow text-lg shrink-0"></i>
         <span id="toast-message" class="text-sm font-medium">Item adicionado!</span>
     </div>
@@ -469,52 +460,33 @@
             if (abertoAgora) {
                 statusDot.className = "w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse";
                 statusText.textContent = "Aberto agora • Das 19h às 00h";
-                statusBadge.className = "inline-flex items-center gap-2 bg-white/20 dark:bg-zinc-800/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight";
+                statusBadge.className = "inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-brand-yellowLight";
             } else {
                 statusDot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
                 statusText.textContent = "Fechado no momento (Abriremos às 19h)";
-                statusBadge.className = "inline-flex items-center gap-2 bg-red-900/80 dark:bg-red-950/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-red-200";
+                statusBadge.className = "inline-flex items-center gap-2 bg-red-900/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2 text-red-200";
             }
         }
 
-        // GERENCIAMENTO DE TELA PRETA (DARK MODE)
-        function initDarkMode() {
-            const savedTheme = localStorage.getItem('dalva_theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            
-            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                document.documentElement.classList.add('dark');
-                updateThemeButton(true);
-            } else {
-                document.documentElement.classList.remove('dark');
-                updateThemeButton(false);
-            }
-        }
-
-        function toggleDarkMode() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('dalva_theme', isDark ? 'dark' : 'light');
-            updateThemeButton(isDark);
-        }
-
-        function updateThemeButton(isDark) {
-            const icon = document.getElementById('theme-icon');
-            const text = document.getElementById('theme-text');
-            if (isDark) {
-                icon.className = 'fa-solid fa-sun text-brand-yellow';
-                text.textContent = 'Modo Claro';
-            } else {
-                icon.className = 'fa-solid fa-moon text-brand-yellow';
-                text.textContent = 'Tela Preta';
-            }
-        }
-
-        // ACRÉSCIMOS PADRÃO (CASO AINDA NÃO EXISTAM NO FIREBASE)
+        // ACRÉSCIMOS PADRÃO (ATUALIZADOS E SEPARADOS POR CATEGORIA)
         const defaultAddonsData = [
-            { id: "cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1 },
-            { id: "catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2 },
-            { id: "fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3 },
-            { id: "hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4 }
+            // Para Lanches
+            { id: "cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1, target: "lanches" },
+            { id: "catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2, target: "lanches" },
+            { id: "fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3, target: "lanches" },
+            { id: "hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4, target: "lanches" },
+            
+            // Para Batatas Fritas (Porções)
+            { id: "frita_cheddar", name: "Cheddar", price: 6.00, disponivel: true, ordem: 5, target: "porcoes" },
+            { id: "frita_bacon", name: "Bacon", price: 6.00, disponivel: true, ordem: 6, target: "porcoes" },
+
+            // Para Pastel
+            { id: "pastel_cheddar", name: "Cheddar", price: 4.00, disponivel: true, ordem: 7, target: "Pastel" },
+            { id: "pastel_catupiry", name: "Catupiry", price: 4.00, disponivel: true, ordem: 8, target: "Pastel" },
+            { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 9, target: "Pastel" },
+            { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
+            { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 11, target: "Pastel" },
+            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 12, target: "Pastel" }
         ];
 
         const defaultMenuData = [
@@ -583,7 +555,7 @@
                     await batch.commit();
                 }
 
-                // 2. Verifica coleção 'acrescimos'
+                // 2. Verifica coleção 'acrescimos' e preenche com os novos adicionais se necessário
                 const addonsSnapshot = await db.collection("acrescimos").limit(1).get();
                 if (addonsSnapshot.empty) {
                     const batchAddons = db.batch();
@@ -684,9 +656,9 @@
                 section.className = 'space-y-4';
                 
                 section.innerHTML = `
-                    <div class="flex items-center gap-2.5 border-b-2 border-orange-200 dark:border-zinc-800 pb-2.5">
+                    <div class="flex items-center gap-2.5 border-b-2 border-orange-200 pb-2.5">
                         <span class="text-2xl">${categoryTitles[catKey].icon}</span>
-                        <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-800 dark:text-zinc-100">${categoryTitles[catKey].title}</h2>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-800">${categoryTitles[catKey].title}</h2>
                     </div>
                 `;
 
@@ -697,40 +669,40 @@
                     const card = document.createElement('div');
                     
                     if (!item.disponivel) {
-                        card.className = 'bg-gray-100 dark:bg-zinc-900/60 rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-zinc-800 flex gap-3.5 sm:gap-4 justify-between relative overflow-hidden opacity-70';
+                        card.className = 'bg-gray-100 rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-200 flex gap-3.5 sm:gap-4 justify-between relative overflow-hidden opacity-70';
                         card.innerHTML = `
                             <div class="flex-1 flex flex-col justify-between min-w-0">
                                 <div>
                                     <span class="inline-block bg-red-600 text-white text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">🔴 ESGOTADO</span>
-                                    <h3 class="font-display font-bold text-gray-500 dark:text-zinc-400 text-base sm:text-lg leading-snug">${item.name}</h3>
-                                    <p class="text-gray-400 dark:text-zinc-500 text-xs sm:text-sm mt-1 line-clamp-3 leading-relaxed">${item.description}</p>
+                                    <h3 class="font-display font-bold text-gray-500 text-base sm:text-lg leading-snug">${item.name}</h3>
+                                    <p class="text-gray-400 text-xs sm:text-sm mt-1 line-clamp-3 leading-relaxed">${item.description}</p>
                                 </div>
                                 <div class="mt-4 flex items-center justify-between gap-2">
-                                    <span class="font-display font-extrabold text-base sm:text-lg text-gray-400 dark:text-zinc-500">${formatCurrency(item.price)}</span>
-                                    <span class="bg-gray-200 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-not-allowed">Indisponível</span>
+                                    <span class="font-display font-extrabold text-base sm:text-lg text-gray-400">${formatCurrency(item.price)}</span>
+                                    <span class="bg-gray-200 text-gray-500 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-not-allowed">Indisponível</span>
                                 </div>
                             </div>
-                            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-gray-200 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 self-center grayscale">
+                            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-gray-200 border border-gray-300 self-center grayscale">
                                 <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
                             </div>
                         `;
                     } else {
-                        card.className = 'bg-white dark:bg-zinc-900 rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all border border-orange-100 dark:border-zinc-800 flex gap-3.5 sm:gap-4 justify-between relative overflow-hidden group';
+                        card.className = 'bg-white rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all border border-orange-100 flex gap-3.5 sm:gap-4 justify-between relative overflow-hidden group';
                         card.innerHTML = `
                             <div class="flex-1 flex flex-col justify-between min-w-0">
                                 <div>
                                     ${item.badge ? `<span class="inline-block bg-brand-yellow text-gray-900 text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-sm">${item.badge}</span>` : ''}
-                                    <h3 class="font-display font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-snug group-hover:text-brand-orange transition-colors">${item.name}</h3>
-                                    <p class="text-gray-600 dark:text-zinc-400 text-xs sm:text-sm mt-1 line-clamp-3 leading-relaxed">${item.description}</p>
+                                    <h3 class="font-display font-bold text-gray-900 text-base sm:text-lg leading-snug group-hover:text-brand-orange transition-colors">${item.name}</h3>
+                                    <p class="text-gray-600 text-xs sm:text-sm mt-1 line-clamp-3 leading-relaxed">${item.description}</p>
                                 </div>
                                 <div class="mt-4 flex items-center justify-between gap-2">
-                                    <span class="font-display font-extrabold text-base sm:text-lg text-brand-orangeDark dark:text-brand-yellow">${formatCurrency(item.price)}</span>
+                                    <span class="font-display font-extrabold text-base sm:text-lg text-brand-orangeDark">${formatCurrency(item.price)}</span>
                                     <button onclick="openCustomizeModal(${item.id})" class="bg-brand-yellow hover:bg-yellow-300 active:scale-95 text-gray-900 font-display font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 shrink-0">
                                         <i class="fa-solid fa-plus text-brand-orangeDark"></i> Adicionar
                                     </button>
                                 </div>
                             </div>
-                            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-orange-50 dark:bg-zinc-800 border border-orange-100 dark:border-zinc-700 self-center">
+                            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-orange-50 border border-orange-100 self-center">
                                 <img src="${item.image}" alt="${item.name}" 
                                      onerror="this.src='https://placehold.co/300x300/F97316/FFFFFF?text=Lanche'"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -778,7 +750,7 @@
                 
                 btn.innerHTML = `
                     <div class="truncate">
-                        <p class="text-sm font-bold truncate text-white">${addon.name} (${formatCurrency(addon.price)})</p>
+                        <p class="text-sm font-bold truncate text-white">${addon.name} (${formatCurrency(addon.price)}) - <span class="text-xs text-brand-yellow">[${addon.target || 'lanches'}]</span></p>
                         <span class="text-xs ${addon.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">
                             ${addon.disponivel ? '● Disponível' : '● Sem Estoque'}
                         </span>
@@ -850,25 +822,40 @@
             const list = document.getElementById('acrescimos-list');
             list.innerHTML = '';
 
-            addonsData.forEach(addon => {
+            // Filtra os acréscimos com base na categoria do produto selecionado
+            const cat = selectedProductForCustomize.category;
+            let targetGroup = 'lanches';
+            if (cat === 'porcoes') {
+                targetGroup = 'porcoes';
+            } else if (cat === 'Pastel') {
+                targetGroup = 'Pastel';
+            }
+
+            const filteredAddons = addonsData.filter(a => {
+                if (targetGroup === 'porcoes') return a.target === 'porcoes';
+                if (targetGroup === 'Pastel') return a.target === 'Pastel';
+                return !a.target || a.target === 'lanches';
+            });
+
+            filteredAddons.forEach(addon => {
                 if (!addon.disponivel) {
                     list.innerHTML += `
-                        <div class="flex items-center justify-between p-3.5 bg-gray-100 dark:bg-zinc-800/40 rounded-xl border border-gray-200 dark:border-zinc-800 opacity-60 cursor-not-allowed">
+                        <div class="flex items-center justify-between p-3.5 bg-gray-100 rounded-xl border border-gray-200 opacity-60 cursor-not-allowed">
                             <div class="flex items-center gap-3">
                                 <input type="checkbox" disabled class="w-5 h-5 rounded">
-                                <span class="text-sm sm:text-base font-semibold text-gray-500 dark:text-zinc-500 line-through">${addon.name}</span>
+                                <span class="text-sm sm:text-base font-semibold text-gray-500 line-through">${addon.name}</span>
                             </div>
-                            <span class="text-xs font-bold text-red-500 uppercase bg-red-100 dark:bg-red-950/60 px-2.5 py-0.5 rounded-full">Esgotado</span>
+                            <span class="text-xs font-bold text-red-500 uppercase bg-red-100 px-2.5 py-0.5 rounded-full">Esgotado</span>
                         </div>
                     `;
                 } else {
                     list.innerHTML += `
-                        <label class="flex items-center justify-between p-3.5 bg-orange-50 dark:bg-zinc-800/80 rounded-xl border border-orange-200 dark:border-zinc-700 cursor-pointer">
+                        <label class="flex items-center justify-between p-3.5 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
                             <div class="flex items-center gap-3">
                                 <input type="checkbox" data-addon-id="${addon.id}" onchange="updateCustomizeTotal()" class="addon-checkbox w-5 h-5 text-brand-orange rounded accent-brand-orange">
-                                <span class="text-sm sm:text-base font-semibold text-gray-800 dark:text-zinc-100">${addon.name}</span>
+                                <span class="text-sm sm:text-base font-semibold text-gray-800">${addon.name}</span>
                             </div>
-                            <span class="text-sm sm:text-base font-bold text-brand-orangeDark dark:text-brand-yellow">+ ${formatCurrency(addon.price)}</span>
+                            <span class="text-sm sm:text-base font-bold text-brand-orangeDark">+ ${formatCurrency(addon.price)}</span>
                         </label>
                     `;
                 }
@@ -885,10 +872,8 @@
             const acrescimosSec = document.getElementById('acrescimos-section');
             const obsSec = document.getElementById('obs-section');
 
-            // APENAS EXIBE ACRÉSCIMOS SE FOR LANCHE (Tradicionais ou Especiais)
-            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
-
-            if (!ehLanche) {
+            // Bebidas não abrem acréscimos nem observações
+            if (selectedProductForCustomize.category === 'bebidas') {
                 acrescimosSec.classList.add('hidden');
                 obsSec.classList.add('hidden');
             } else {
@@ -913,8 +898,7 @@
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
             
-            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
-            if (ehLanche) {
+            if (selectedProductForCustomize.category !== 'bebidas') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -933,8 +917,7 @@
             let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
 
-            const ehLanche = (selectedProductForCustomize.category === 'lanches-normais' || selectedProductForCustomize.category === 'hamburgueres');
-            if (ehLanche) {
+            if (selectedProductForCustomize.category !== 'bebidas') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -976,7 +959,7 @@
                 if (btn.dataset.cat === category) {
                     btn.className = 'cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20';
                 } else {
-                    btn.className = 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900';
+                    btn.className = 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900';
                 }
             });
 
@@ -994,7 +977,7 @@
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.className = btn.dataset.cat === 'todos' 
                     ? 'cat-btn active whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-brand-orange text-white shadow-md shadow-orange-500/20'
-                    : 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-brand-yellow hover:text-gray-900';
+                    : 'cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900';
             });
 
             const filtered = menuData.filter(item => 
@@ -1145,7 +1128,7 @@
                 suggestionsBox.innerHTML = '';
                 matches.forEach(rua => {
                     const div = document.createElement('div');
-                    div.className = 'px-4 py-3 hover:bg-orange-50 dark:hover:bg-zinc-700 cursor-pointer text-sm sm:text-base text-gray-800 dark:text-zinc-100 border-b border-gray-100 dark:border-zinc-700 last:border-0';
+                    div.className = 'px-4 py-3 hover:bg-orange-50 cursor-pointer text-sm sm:text-base text-gray-800 border-b border-gray-100 last:border-0';
                     div.innerHTML = `<i class="fa-solid fa-location-dot text-brand-orange mr-2"></i> ${rua}`;
                     div.onclick = () => {
                         input.value = rua + ", ";
@@ -1238,24 +1221,24 @@
                 subtotal += itemTotal;
 
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-gray-50 dark:bg-zinc-950 p-3.5 rounded-2xl border border-gray-200 dark:border-zinc-800';
+                row.className = 'flex items-center justify-between bg-gray-50 p-3.5 rounded-2xl border border-gray-200';
                 
                 let detailsHtml = '';
                 if (item.customDetails && item.customDetails.length > 0) {
-                    detailsHtml = `<div class="text-xs text-brand-orangeDark dark:text-orange-400 font-medium mt-1 space-y-0.5">` + 
+                    detailsHtml = `<div class="text-xs text-brand-orangeDark font-medium mt-1 space-y-0.5">` + 
                         item.customDetails.map(d => `<div>• ${d}</div>`).join('') + `</div>`;
                 }
 
                 row.innerHTML = `
                     <div class="flex-1 pr-2">
-                        <h4 class="font-display font-bold text-sm sm:text-base text-gray-900 dark:text-white">${item.name}</h4>
+                        <h4 class="font-display font-bold text-sm sm:text-base text-gray-900">${item.name}</h4>
                         ${detailsHtml}
-                        <span class="text-xs sm:text-sm font-bold text-brand-orangeDark dark:text-brand-yellow mt-1 inline-block">${formatCurrency(itemTotal)}</span>
+                        <span class="text-xs sm:text-sm font-bold text-brand-orangeDark mt-1 inline-block">${formatCurrency(itemTotal)}</span>
                     </div>
-                    <div class="flex items-center bg-white dark:bg-zinc-900 border border-orange-200 dark:border-zinc-700 rounded-xl overflow-hidden shadow-sm shrink-0">
-                        <button onclick="updateQuantity('${item.cartKey}', -1)" class="px-3.5 py-2 text-brand-orangeDark dark:text-brand-yellow hover:bg-orange-50 dark:hover:bg-zinc-800 font-bold text-base">-</button>
-                        <span class="px-3 py-2 font-display font-bold text-sm text-gray-900 dark:text-white">${item.quantity}</span>
-                        <button onclick="updateQuantity('${item.cartKey}', 1)" class="px-3.5 py-2 text-brand-orangeDark dark:text-brand-yellow hover:bg-orange-50 dark:hover:bg-zinc-800 font-bold text-base">+</button>
+                    <div class="flex items-center bg-white border border-orange-200 rounded-xl overflow-hidden shadow-sm shrink-0">
+                        <button onclick="updateQuantity('${item.cartKey}', -1)" class="px-3.5 py-2 text-brand-orangeDark hover:bg-orange-50 font-bold text-base">-</button>
+                        <span class="px-3 py-2 font-display font-bold text-sm text-gray-900">${item.quantity}</span>
+                        <button onclick="updateQuantity('${item.cartKey}', 1)" class="px-3.5 py-2 text-brand-orangeDark hover:bg-orange-50 font-bold text-base">+</button>
                     </div>
                 `;
                 list.appendChild(row);
@@ -1343,7 +1326,6 @@
         }
 
         window.onload = () => {
-            initDarkMode();
             checkStoreOpenStatus();
             initFirebaseMenu();
             checkSavedData();
