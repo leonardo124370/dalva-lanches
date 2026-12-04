@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -193,7 +193,7 @@
             <p id="modal-item-desc" class="text-sm text-gray-600 leading-relaxed"></p>
             
             <div id="acrescimos-section" class="space-y-2.5">
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Acréscimos / Adicionais</label>
+                <label id="acrescimos-label" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Acréscimos / Adicionais</label>
                 <div id="acrescimos-list" class="space-y-2.5"></div>
             </div>
 
@@ -380,7 +380,6 @@
         };
 
         function checkStoreOpenStatus() {
-            const statusBadge = document.getElementById('store-status-badge');
             const statusDot = document.getElementById('status-dot');
             const statusText = document.getElementById('status-text');
 
@@ -682,13 +681,29 @@
 
         function renderAddonsInModal() {
             const list = document.getElementById('acrescimos-list');
+            const label = document.getElementById('acrescimos-label');
             list.innerHTML = '';
 
             const cat = selectedProductForCustomize.category;
+            
+            // Lanches especiais (hamburgueres) não exibem acréscimos comuns
+            if (cat === 'hamburgueres') {
+                document.getElementById('acrescimos-section').classList.add('hidden');
+                return;
+            } else {
+                document.getElementById('acrescimos-section').classList.remove('hidden');
+            }
+
             let targetGroup = 'lanches';
             if (cat === 'porcoes') targetGroup = 'porcoes';
             if (cat === 'Pastel') targetGroup = 'Pastel';
             if (cat === 'Panqueca') targetGroup = 'Panqueca';
+
+            if (cat === 'Panqueca' || cat === 'Pastel') {
+                label.textContent = 'Acréscimos / Adicionais (Máx. 3 opções)';
+            } else {
+                label.textContent = 'Acréscimos / Adicionais';
+            }
 
             const filteredAddons = addonsData.filter(a => {
                 if (targetGroup === 'porcoes') return a.target === 'porcoes';
@@ -712,7 +727,7 @@
                     list.innerHTML += `
                         <label class="flex items-center justify-between p-3.5 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
                             <div class="flex items-center gap-3">
-                                <input type="checkbox" data-addon-id="${addon.id}" onchange="updateCustomizeTotal()" class="addon-checkbox w-5 h-5 text-brand-orange rounded accent-brand-orange">
+                                <input type="checkbox" data-addon-id="${addon.id}" onchange="handleAddonCheckboxChange(this)" class="addon-checkbox w-5 h-5 text-brand-orange rounded accent-brand-orange">
                                 <span class="text-sm sm:text-base font-semibold text-gray-800">${addon.name}</span>
                             </div>
                             <span class="text-sm sm:text-base font-bold text-brand-orangeDark">+ ${formatCurrency(addon.price)}</span>
@@ -720,6 +735,21 @@
                     `;
                 }
             });
+        }
+
+        function handleAddonCheckboxChange(checkbox) {
+            if (!selectedProductForCustomize) return;
+            const cat = selectedProductForCustomize.category;
+            
+            if (cat === 'Panqueca' || cat === 'Pastel') {
+                const checkedBoxes = document.querySelectorAll('.addon-checkbox:checked');
+                if (checkedBoxes.length > 3) {
+                    checkbox.checked = false;
+                    showToast("⚠️ Escolha no máximo 3 acréscimos!");
+                    return;
+                }
+            }
+            updateCustomizeTotal();
         }
 
         function openCustomizeModal(id) {
@@ -735,6 +765,10 @@
             if (selectedProductForCustomize.category === 'bebidas') {
                 acrescimosSec.classList.add('hidden');
                 obsSec.classList.add('hidden');
+            } else if (selectedProductForCustomize.category === 'hamburgueres') {
+                acrescimosSec.classList.add('hidden');
+                obsSec.classList.remove('hidden');
+                document.getElementById('customize-obs').value = '';
             } else {
                 acrescimosSec.classList.remove('hidden');
                 obsSec.classList.remove('hidden');
@@ -757,7 +791,7 @@
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
             
-            if (selectedProductForCustomize.category !== 'bebidas') {
+            if (selectedProductForCustomize.category !== 'bebidas' && selectedProductForCustomize.category !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -772,7 +806,7 @@
             let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
 
-            if (selectedProductForCustomize.category !== 'bebidas') {
+            if (selectedProductForCustomize.category !== 'bebidas' && selectedProductForCustomize.category !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -781,7 +815,9 @@
                         customDetails.push(`+ ${addon.name} (${formatCurrency(addon.price)})`);
                     }
                 });
+            }
 
+            if (selectedProductForCustomize.category !== 'bebidas') {
                 const obsText = document.getElementById('customize-obs').value.trim();
                 if (obsText) customDetails.push(`Obs: ${obsText}`);
             }
