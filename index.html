@@ -397,27 +397,6 @@
             }
         }
 
-        const defaultAddonsData = [
-            { id: "lanche_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1, target: "lanches" },
-            { id: "lanche_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2, target: "lanches" },
-            { id: "lanche_fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3, target: "lanches" },
-            { id: "lanche_hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4, target: "lanches" },
-            { id: "porcao_cheddar", name: "Cheddar", price: 6.00, disponivel: true, ordem: 5, target: "porcoes" },
-            { id: "porcao_catupiry", name: "Catupiry", price: 6.00, disponivel: true, ordem: 6, target: "porcoes" },
-            { id: "porcao_bacon", name: "Bacon", price: 6.00, disponivel: true, ordem: 7, target: "porcoes" },
-            { id: "pastel_cheddar", name: "Cheddar", price: 4.00, disponivel: true, ordem: 8, target: "Pastel" },
-            { id: "pastel_catupiry", name: "Catupiry", price: 4.00, disponivel: true, ordem: 9, target: "Pastel" },
-            { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
-            { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 11, target: "Pastel" },
-            { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 12, target: "Pastel" },
-            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 13, target: "Pastel" },
-            { id: "panqueca_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 14, target: "Panqueca" },
-            { id: "panqueca_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 15, target: "Panqueca" },
-            { id: "bebida_coca", name: "Coca-Cola 350ml", price: 0.00, disponivel: true, ordem: 16, target: "bebidas" },
-            { id: "bebida_fanta", name: "Fanta Laranja 350ml", price: 0.00, disponivel: true, ordem: 17, target: "bebidas" },
-            { id: "bebida_schweppes", name: "Schweppes Citrus 350ml", price: 0.00, disponivel: true, ordem: 18, target: "bebidas" }
-        ];
-
         const defaultMenuData = [
             { id: 1, category: "lanches-normais", name: "Misto", description: "Pão, molhos, ervilha, milho, queijo e presunto.", price: 12.00, badge: "", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 2, category: "lanches-normais", name: "X-Burguer", description: "Pão, molhos, ervilha, milho, hambúrguer, queijo e presunto.", price: 14.00, badge: "", image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80", disponivel: true },
@@ -457,7 +436,9 @@
             { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 301, category: "Panqueca", name: "Panqueca de Frango com Catupiry", description: "Massa leve recheada com frango desfiado e catupiry original.", price: 24.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
+            { id: 301, category: "Panqueca", name: "Panqueca de Frango com Catupiry", description: "Massa leve recheada com frango desfiado e catupiry original.", price: 24.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 302, category: "Panqueca", name: "Panqueca de Calabresa com Cheddar", description: "Massa leve recheada com calabresa moída e cheddar cremoso.", price: 23.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 303, category: "Panqueca", name: "Panqueca Quatro Queijos", description: "Massa leve recheada com mix de queijos selecionados ao molho especial.", price: 25.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
         ];
 
         let menuData = [];
@@ -641,6 +622,7 @@
         function renderAdminAddons() {
             const list = document.getElementById('admin-addons-list');
             list.innerHTML = '';
+
             const targetsOrder = ['lanches', 'porcoes', 'Pastel', 'Panqueca', 'bebidas'];
 
             targetsOrder.forEach(targetKey => {
@@ -648,6 +630,7 @@
                 if (addonsInTarget.length === 0) return;
 
                 const targetInfo = addonTargetTitles[targetKey] || { title: targetKey, icon: "🧀" };
+
                 const targetDiv = document.createElement('div');
                 targetDiv.className = 'space-y-2.5 bg-zinc-950/50 p-4 rounded-2xl border border-zinc-800';
                 targetDiv.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow flex items-center gap-2"><span class="text-base">${targetInfo.icon}</span> ${targetInfo.title}</h4>`;
@@ -686,6 +669,7 @@
         function renderAdminItems() {
             const list = document.getElementById('admin-items-list');
             list.innerHTML = '';
+
             const categoriesOrder = ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel', 'Panqueca'];
 
             categoriesOrder.forEach(catKey => {
@@ -1047,6 +1031,7 @@
                     div.onclick = () => { input.value = rua + ", "; suggestionsBox.classList.add('hidden'); input.focus(); };
                     suggestionsBox.appendChild(div);
                 });
+                suggestionsBox.classList.add('hidden'); // Corrigido para fechar e exibir corretamente
                 suggestionsBox.classList.remove('hidden');
             } else { suggestionsBox.classList.add('hidden'); }
         }
