@@ -397,7 +397,6 @@
             }
         }
 
-        // Acréscimos limpos e separados por targets exatos (lanches, porcoes, Pastel, Panqueca, bebidas)
         const defaultAddonsData = [
             { id: "lanche_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1, target: "lanches" },
             { id: "lanche_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2, target: "lanches" },
@@ -651,21 +650,21 @@
                 const targetInfo = addonTargetTitles[targetKey] || { title: targetKey, icon: "🧀" };
 
                 const targetDiv = document.createElement('div');
-                targetDiv.className = 'space-y-2 bg-zinc-950/40 p-3.5 rounded-2xl border border-zinc-800';
+                targetDiv.className = 'space-y-2.5 bg-zinc-950/50 p-4 rounded-2xl border border-zinc-800';
                 targetDiv.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow flex items-center gap-2"><span class="text-base">${targetInfo.icon}</span> ${targetInfo.title}</h4>`;
 
                 const gridDiv = document.createElement('div');
-                gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5';
+                gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
                 addonsInTarget.forEach(addon => {
                     const btn = document.createElement('div');
-                    btn.className = `p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${addon.disponivel ? 'bg-green-950/40 border-green-600/50' : 'bg-red-950/40 border-red-600/50'}`;
+                    btn.className = `p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all ${addon.disponivel ? 'bg-green-950/40 border-green-600/50' : 'bg-red-950/40 border-red-600/50'}`;
                     btn.innerHTML = `
-                        <div class="truncate">
-                            <p class="text-sm font-bold truncate text-white">${addon.name} <span class="text-xs text-orange-300">(${formatCurrency(addon.price)})</span></p>
-                            <span class="text-xs ${addon.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">${addon.disponivel ? '● Disponível' : '● Sem Estoque'}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-white leading-snug break-words">${addon.name} <span class="text-xs text-orange-300 whitespace-nowrap">(${formatCurrency(addon.price)})</span></p>
+                            <span class="text-xs ${addon.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold mt-0.5 block">${addon.disponivel ? '● Disponível' : '● Sem Estoque'}</span>
                         </div>
-                        <button onclick="toggleAddonAvailability('${addon.id}')" class="text-xs px-3 py-1.5 rounded-lg ${addon.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${addon.disponivel ? 'Esgotar' : 'Ativar'}</button>
+                        <button onclick="toggleAddonAvailability('${addon.id}')" class="text-xs px-3.5 py-2 rounded-lg ${addon.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${addon.disponivel ? 'Esgotar' : 'Ativar'}</button>
                     `;
                     gridDiv.appendChild(btn);
                 });
@@ -696,21 +695,21 @@
                 if (itemsInCat.length === 0) return;
 
                 const catDiv = document.createElement('div');
-                catDiv.className = 'space-y-2 bg-zinc-950/40 p-3.5 rounded-2xl border border-zinc-800';
+                catDiv.className = 'space-y-2.5 bg-zinc-950/50 p-4 rounded-2xl border border-zinc-800';
                 catDiv.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow flex items-center gap-2"><span class="text-base">${categoryTitles[catKey].icon}</span> ${categoryTitles[catKey].title}</h4>`;
 
                 const gridDiv = document.createElement('div');
-                gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5';
+                gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
                 itemsInCat.forEach(item => {
                     const btn = document.createElement('div');
-                    btn.className = `p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${item.disponivel ? 'bg-green-950/40 border-green-600/50' : 'bg-red-950/40 border-red-600/50'}`;
+                    btn.className = `p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all ${item.disponivel ? 'bg-green-950/40 border-green-600/50' : 'bg-red-950/40 border-red-600/50'}`;
                     btn.innerHTML = `
-                        <div class="truncate">
-                            <p class="text-sm font-bold truncate text-white">${item.name}</p>
-                            <span class="text-xs ${item.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">${item.disponivel ? '● Disponível' : '● Esgotado'}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-white leading-snug break-words">${item.name}</p>
+                            <span class="text-xs ${item.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold mt-0.5 block">${item.disponivel ? '● Disponível' : '● Esgotado'}</span>
                         </div>
-                        <button onclick="toggleItemAvailability(${item.id})" class="text-xs px-3 py-1.5 rounded-lg ${item.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${item.disponivel ? 'Esgotar' : 'Ativar'}</button>
+                        <button onclick="toggleItemAvailability(${item.id})" class="text-xs px-3.5 py-2 rounded-lg ${item.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${item.disponivel ? 'Esgotar' : 'Ativar'}</button>
                     `;
                     gridDiv.appendChild(btn);
                 });
@@ -1050,6 +1049,7 @@
                     div.onclick = () => { input.value = rua + ", "; suggestionsBox.classList.add('hidden'); input.focus(); };
                     suggestionsBox.appendChild(div);
                 });
+                suggestionsBox.classList.add('hidden'); // Corrigido para fechar e exibir corretamente
                 suggestionsBox.classList.remove('hidden');
             } else { suggestionsBox.classList.add('hidden'); }
         }
