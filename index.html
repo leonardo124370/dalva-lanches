@@ -689,12 +689,19 @@
             list.innerHTML = '';
 
             const cat = selectedProductForCustomize.category;
+            const itemName = selectedProductForCustomize.name.toLowerCase();
             
             if (cat === 'hamburgueres') {
                 document.getElementById('acrescimos-section').classList.add('hidden');
                 return;
             } else {
                 document.getElementById('acrescimos-section').classList.remove('hidden');
+            }
+
+            // Se for bebida mas não for refrigerante (ex: suco), esconde os acréscimos
+            if (cat === 'bebidas' && !itemName.includes('refrigerante')) {
+                document.getElementById('acrescimos-section').classList.add('hidden');
+                return;
             }
 
             let targetGroup = 'lanches';
@@ -706,7 +713,7 @@
             if (cat === 'Panqueca' || cat === 'Pastel') {
                 label.textContent = 'Acréscimos / Adicionais (Máx. 3 opções)';
             } else if (cat === 'bebidas') {
-                label.textContent = 'Escolha o Sabor / Tipo';
+                label.textContent = 'Escolha o Sabor (Escolha 1)';
             } else {
                 label.textContent = 'Acréscimos / Adicionais';
             }
@@ -719,22 +726,28 @@
                 return !a.target || a.target === 'lanches';
             });
 
-            filteredAddons.forEach(addon => {
+            filteredAddons.forEach((addon, index) => {
+                const isBebida = (cat === 'bebidas');
+                const inputType = isBebida ? 'radio' : 'checkbox';
+                const inputName = isBebida ? 'sabor_bebida_group' : `addon_${addon.id}`;
+
                 if (!addon.disponivel) {
                     list.innerHTML += `
                         <div class="flex items-center justify-between p-3.5 bg-gray-100 rounded-xl border border-gray-200 opacity-60 cursor-not-allowed">
                             <div class="flex items-center gap-3">
-                                <input type="checkbox" disabled class="w-5 h-5 rounded">
+                                <input type="${inputType}" disabled class="w-5 h-5 rounded">
                                 <span class="text-sm sm:text-base font-semibold text-gray-500 line-through">${addon.name}</span>
                             </div>
                             <span class="text-xs font-bold text-red-500 uppercase bg-red-100 px-2.5 py-0.5 rounded-full">Esgotado</span>
                         </div>
                     `;
                 } else {
+                    // Para bebidas, deixa a primeira marcada por padrão se nenhuma outra estiver
+                    const checkedAttr = (isBebida && index === 0) ? 'checked' : '';
                     list.innerHTML += `
                         <label class="flex items-center justify-between p-3.5 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
                             <div class="flex items-center gap-3">
-                                <input type="checkbox" data-addon-id="${addon.id}" onchange="handleAddonCheckboxChange(this)" class="addon-checkbox w-5 h-5 text-brand-orange rounded accent-brand-orange">
+                                <input type="${inputType}" name="${inputName}" data-addon-id="${addon.id}" onchange="handleAddonCheckboxChange(this)" ${checkedAttr} class="${isBebida ? 'addon-radio' : 'addon-checkbox'} w-5 h-5 text-brand-orange rounded accent-brand-orange">
                                 <span class="text-sm sm:text-base font-semibold text-gray-800">${addon.name}</span>
                             </div>
                             <span class="text-sm sm:text-base font-bold text-brand-orangeDark">+ ${formatCurrency(addon.price)}</span>
@@ -742,6 +755,7 @@
                     `;
                 }
             });
+            updateCustomizeTotal();
         }
 
         function handleAddonCheckboxChange(checkbox) {
@@ -768,15 +782,22 @@
             
             const acrescimosSec = document.getElementById('acrescimos-section');
             const obsSec = document.getElementById('obs-section');
+            const cat = selectedProductForCustomize.category;
+            const itemName = selectedProductForCustomize.name.toLowerCase();
 
-            if (selectedProductForCustomize.category === 'hamburgueres') {
+            if (cat === 'hamburgueres') {
                 acrescimosSec.classList.add('hidden');
                 obsSec.classList.remove('hidden');
                 document.getElementById('customize-obs').value = '';
-            } else if (selectedProductForCustomize.category === 'bebidas') {
-                acrescimosSec.classList.remove('hidden');
-                obsSec.classList.add('hidden');
-                renderAddonsInModal();
+            } else if (cat === 'bebidas') {
+                if (itemName.includes('refrigerante')) {
+                    acrescimosSec.classList.remove('hidden');
+                    obsSec.classList.add('hidden');
+                    renderAddonsInModal();
+                } else {
+                    acrescimosSec.classList.add('hidden');
+                    obsSec.classList.add('hidden');
+                }
             } else {
                 acrescimosSec.classList.remove('hidden');
                 obsSec.classList.remove('hidden');
@@ -798,8 +819,16 @@
         function updateCustomizeTotal() {
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
+            const cat = selectedProductForCustomize.category;
             
-            if (selectedProductForCustomize.category !== 'hamburgueres') {
+            if (cat === 'bebidas') {
+                const selectedRadio = document.querySelector('input[name="sabor_bebida_group"]:checked');
+                if (selectedRadio) {
+                    const addonId = selectedRadio.getAttribute('data-addon-id');
+                    const addon = addonsData.find(a => String(a.id) === String(addonId));
+                    if (addon) total += Number(addon.price);
+                }
+            } else if (cat !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -813,8 +842,19 @@
             if (!selectedProductForCustomize) return;
             let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
+            const cat = selectedProductForCustomize.category;
 
-            if (selectedProductForCustomize.category !== 'hamburgueres') {
+            if (cat === 'bebidas') {
+                const selectedRadio = document.querySelector('input[name="sabor_bebida_group"]:checked');
+                if (selectedRadio) {
+                    const addonId = selectedRadio.getAttribute('data-addon-id');
+                    const addon = addonsData.find(a => String(a.id) === String(addonId));
+                    if (addon) {
+                        finalPrice += Number(addon.price);
+                        customDetails.push(`Sabor: ${addon.name}`);
+                    }
+                }
+            } else if (cat !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -825,7 +865,7 @@
                 });
             }
 
-            if (selectedProductForCustomize.category !== 'bebidas') {
+            if (cat !== 'bebidas') {
                 const obsText = document.getElementById('customize-obs').value.trim();
                 if (obsText) customDetails.push(`Obs: ${obsText}`);
             }
