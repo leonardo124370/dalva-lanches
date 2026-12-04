@@ -95,7 +95,7 @@
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-zinc-800">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Bebidas</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches, Panquecas e Bebidas</h3>
                 <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
             </div>
         </div>
@@ -111,6 +111,7 @@
                 <button onclick="filterCategory('porcoes')" data-cat="porcoes" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">🍟 Porções</button>
                 <button onclick="filterCategory('bebidas')" data-cat="bebidas" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">🥤 Bebidas</button>
                 <button onclick="filterCategory('Pastel')" data-cat="Pastel" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">🥟 Pastel</button>
+                <button onclick="filterCategory('Panqueca')" data-cat="Panqueca" class="cat-btn whitespace-nowrap px-5 py-2.5 rounded-full font-display font-semibold text-sm sm:text-base transition-all bg-orange-50 text-gray-700 hover:bg-brand-yellow hover:text-gray-900">🥞 Panqueca</button>
             </div>
         </div>
     </nav>
@@ -409,7 +410,9 @@
             { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 9, target: "Pastel" },
             { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
             { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 11, target: "Pastel" },
-            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 12, target: "Pastel" }
+            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 12, target: "Pastel" },
+            { id: "panqueca_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 13, target: "Panqueca" },
+            { id: "panqueca_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 14, target: "Panqueca" }
         ];
 
         const defaultMenuData = [
@@ -449,7 +452,8 @@
             { id: 24, category: "bebidas", name: "Refrigerante Lata 350ml", description: "Coca-Cola, Coca Zero, Guaraná Antarctica ou Fanta Laranja.", price: 6.50, badge: "", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 25, category: "bebidas", name: "Suco Natural de Laranja 500ml", description: "Espremido na hora, 100% natural e refrescante.", price: 14.00, badge: "Natural 🍊", image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true }
+            { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
         ];
 
         let menuData = [];
@@ -502,7 +506,8 @@
             hamburgueres: { title: "Lanches Especiais (c/ Fritas)", icon: "🍟" },
             porcoes: { title: "Porções & Acompanhamentos", icon: "🍟" },
             bebidas: { title: "Bebidas Geladas", icon: "🥤" },
-            Pastel: { title: "Pastel", icon: "🥟" }
+            Pastel: { title: "Pastel", icon: "🥟" },
+            Panqueca: { title: "Panquecas", icon: "🥞" }
         };
 
         const sugestoesRuas = [
@@ -535,7 +540,7 @@
             }
 
             const categoriesToDisplay = currentCategory === 'todos' 
-                ? ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel'] 
+                ? ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel', 'Panqueca'] 
                 : [currentCategory];
 
             categoriesToDisplay.forEach(catKey => {
@@ -683,10 +688,12 @@
             let targetGroup = 'lanches';
             if (cat === 'porcoes') targetGroup = 'porcoes';
             if (cat === 'Pastel') targetGroup = 'Pastel';
+            if (cat === 'Panqueca') targetGroup = 'Panqueca';
 
             const filteredAddons = addonsData.filter(a => {
                 if (targetGroup === 'porcoes') return a.target === 'porcoes';
                 if (targetGroup === 'Pastel') return a.target === 'Pastel';
+                if (targetGroup === 'Panqueca') return a.target === 'Panqueca';
                 return !a.target || a.target === 'lanches';
             });
 
