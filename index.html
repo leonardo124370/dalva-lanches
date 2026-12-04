@@ -456,7 +456,8 @@
             { id: 25, category: "bebidas", name: "Suco Natural de Laranja 500ml", description: "Espremido na hora, 100% natural e refrescante.", price: 14.00, badge: "Natural 🍊", image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
+            { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 301, category: "Panqueca", name: "Panqueca de Frango com Catupiry", description: "Massa leve recheada com frango desfiado e catupiry original.", price: 24.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
         ];
 
         let menuData = [];
@@ -640,7 +641,6 @@
         function renderAdminAddons() {
             const list = document.getElementById('admin-addons-list');
             list.innerHTML = '';
-
             const targetsOrder = ['lanches', 'porcoes', 'Pastel', 'Panqueca', 'bebidas'];
 
             targetsOrder.forEach(targetKey => {
@@ -648,7 +648,6 @@
                 if (addonsInTarget.length === 0) return;
 
                 const targetInfo = addonTargetTitles[targetKey] || { title: targetKey, icon: "🧀" };
-
                 const targetDiv = document.createElement('div');
                 targetDiv.className = 'space-y-2.5 bg-zinc-950/50 p-4 rounded-2xl border border-zinc-800';
                 targetDiv.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow flex items-center gap-2"><span class="text-base">${targetInfo.icon}</span> ${targetInfo.title}</h4>`;
@@ -687,7 +686,6 @@
         function renderAdminItems() {
             const list = document.getElementById('admin-items-list');
             list.innerHTML = '';
-
             const categoriesOrder = ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel', 'Panqueca'];
 
             categoriesOrder.forEach(catKey => {
