@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -403,15 +403,19 @@
             { id: "lanche_fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3, target: "lanches" },
             { id: "lanche_hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4, target: "lanches" },
             { id: "porcao_cheddar", name: "Cheddar", price: 6.00, disponivel: true, ordem: 5, target: "porcoes" },
-            { id: "porcao_bacon", name: "Bacon", price: 6.00, disponivel: true, ordem: 6, target: "porcoes" },
-            { id: "pastel_cheddar", name: "Cheddar", price: 4.00, disponivel: true, ordem: 7, target: "Pastel" },
-            { id: "pastel_catupiry", name: "Catupiry", price: 4.00, disponivel: true, ordem: 8, target: "Pastel" },
-            { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 9, target: "Pastel" },
-            { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
-            { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 11, target: "Pastel" },
-            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 12, target: "Pastel" },
-            { id: "panqueca_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 13, target: "Panqueca" },
-            { id: "panqueca_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 14, target: "Panqueca" }
+            { id: "porcao_catupiry", name: "Catupiry", price: 6.00, disponivel: true, ordem: 6, target: "porcoes" },
+            { id: "porcao_bacon", name: "Bacon", price: 6.00, disponivel: true, ordem: 7, target: "porcoes" },
+            { id: "pastel_cheddar", name: "Cheddar", price: 4.00, disponivel: true, ordem: 8, target: "Pastel" },
+            { id: "pastel_catupiry", name: "Catupiry", price: 4.00, disponivel: true, ordem: 9, target: "Pastel" },
+            { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
+            { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 11, target: "Pastel" },
+            { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 12, target: "Pastel" },
+            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 13, target: "Pastel" },
+            { id: "panqueca_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 14, target: "Panqueca" },
+            { id: "panqueca_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 15, target: "Panqueca" },
+            { id: "bebida_coca", name: "Coca-Cola 350ml", price: 0.00, disponivel: true, ordem: 16, target: "bebidas" },
+            { id: "bebida_fanta", name: "Fanta Laranja 350ml", price: 0.00, disponivel: true, ordem: 17, target: "bebidas" },
+            { id: "bebida_schweppes", name: "Schweppes Citrus 350ml", price: 0.00, disponivel: true, ordem: 18, target: "bebidas" }
         ];
 
         const defaultMenuData = [
@@ -448,7 +452,7 @@
             { id: 201, category: "porcoes", name: "Porção de Fritas Grande", description: "Porção generosa de batatas fritas 600 Gramas", price: 21.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 203, category: "porcoes", name: "Porção de Frita com Cheddar & Bacon (Grande)", description: "Porção generosa de batatas fritas crocantes cobertas com cheddar e bacon.", price: 31.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 206, category: "porcoes", name: "Porção de Calabresa acebolada + Fritas (Grande)", description: "Porção generosa de batatas fritas crocantes com calabresa, cebola e alface.", price: 36.00, badge: "Fritas", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 24, category: "bebidas", name: "Refrigerante Lata 350ml", description: "Coca-Cola, Coca Zero, Guaraná Antarctica ou Fanta Laranja.", price: 6.50, badge: "", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80", disponivel: true },
+            { id: 24, category: "bebidas", name: "Refrigerante Lata 350ml", description: "Coca-Cola, Fanta, Schweppes e mais.", price: 6.50, badge: "", image: "https://casadecaboclo.com/wp-content/uploads/2024/08/casa-de-caboclo-refrigerante-lata.jpg", disponivel: true },
             { id: 25, category: "bebidas", name: "Suco Natural de Laranja 500ml", description: "Espremido na hora, 100% natural e refrescante.", price: 14.00, badge: "Natural 🍊", image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true },
@@ -686,7 +690,6 @@
 
             const cat = selectedProductForCustomize.category;
             
-            // Lanches especiais (hamburgueres) não exibem acréscimos comuns
             if (cat === 'hamburgueres') {
                 document.getElementById('acrescimos-section').classList.add('hidden');
                 return;
@@ -698,9 +701,12 @@
             if (cat === 'porcoes') targetGroup = 'porcoes';
             if (cat === 'Pastel') targetGroup = 'Pastel';
             if (cat === 'Panqueca') targetGroup = 'Panqueca';
+            if (cat === 'bebidas') targetGroup = 'bebidas';
 
             if (cat === 'Panqueca' || cat === 'Pastel') {
                 label.textContent = 'Acréscimos / Adicionais (Máx. 3 opções)';
+            } else if (cat === 'bebidas') {
+                label.textContent = 'Escolha o Sabor / Tipo';
             } else {
                 label.textContent = 'Acréscimos / Adicionais';
             }
@@ -709,6 +715,7 @@
                 if (targetGroup === 'porcoes') return a.target === 'porcoes';
                 if (targetGroup === 'Pastel') return a.target === 'Pastel';
                 if (targetGroup === 'Panqueca') return a.target === 'Panqueca';
+                if (targetGroup === 'bebidas') return a.target === 'bebidas';
                 return !a.target || a.target === 'lanches';
             });
 
@@ -762,13 +769,14 @@
             const acrescimosSec = document.getElementById('acrescimos-section');
             const obsSec = document.getElementById('obs-section');
 
-            if (selectedProductForCustomize.category === 'bebidas') {
-                acrescimosSec.classList.add('hidden');
-                obsSec.classList.add('hidden');
-            } else if (selectedProductForCustomize.category === 'hamburgueres') {
+            if (selectedProductForCustomize.category === 'hamburgueres') {
                 acrescimosSec.classList.add('hidden');
                 obsSec.classList.remove('hidden');
                 document.getElementById('customize-obs').value = '';
+            } else if (selectedProductForCustomize.category === 'bebidas') {
+                acrescimosSec.classList.remove('hidden');
+                obsSec.classList.add('hidden');
+                renderAddonsInModal();
             } else {
                 acrescimosSec.classList.remove('hidden');
                 obsSec.classList.remove('hidden');
@@ -791,7 +799,7 @@
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
             
-            if (selectedProductForCustomize.category !== 'bebidas' && selectedProductForCustomize.category !== 'hamburgueres') {
+            if (selectedProductForCustomize.category !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
@@ -806,7 +814,7 @@
             let finalPrice = Number(selectedProductForCustomize.price);
             let customDetails = [];
 
-            if (selectedProductForCustomize.category !== 'bebidas' && selectedProductForCustomize.category !== 'hamburgueres') {
+            if (selectedProductForCustomize.category !== 'hamburgueres') {
                 document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
                     const addonId = cb.getAttribute('data-addon-id');
                     const addon = addonsData.find(a => String(a.id) === String(addonId));
