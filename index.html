@@ -94,9 +94,9 @@
                 <div id="admin-addons-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5"></div>
             </div>
 
-            <div class="space-y-2.5 pt-2 border-t border-zinc-800">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches, Panquecas e Bebidas</h3>
-                <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+            <div class="space-y-4 pt-2 border-t border-zinc-800">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Produtos por Categoria</h3>
+                <div id="admin-items-list" class="space-y-4 max-h-[450px] overflow-y-auto pr-1"></div>
             </div>
         </div>
     </div>
@@ -659,17 +659,35 @@
         function renderAdminItems() {
             const list = document.getElementById('admin-items-list');
             list.innerHTML = '';
-            menuData.forEach(item => {
-                const btn = document.createElement('div');
-                btn.className = `p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${item.disponivel ? 'bg-green-950/50 border-green-600/60' : 'bg-red-950/50 border-red-600/60'}`;
-                btn.innerHTML = `
-                    <div class="truncate">
-                        <p class="text-sm font-bold truncate text-white">${item.name}</p>
-                        <span class="text-xs ${item.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">${item.disponivel ? '● Disponível' : '● Esgotado'}</span>
-                    </div>
-                    <button onclick="toggleItemAvailability(${item.id})" class="text-xs px-3 py-1.5 rounded-lg ${item.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${item.disponivel ? 'Esgotar' : 'Ativar'}</button>
-                `;
-                list.appendChild(btn);
+
+            const categoriesOrder = ['lanches-normais', 'hamburgueres', 'porcoes', 'bebidas', 'Pastel', 'Panqueca'];
+
+            categoriesOrder.forEach(catKey => {
+                const itemsInCat = menuData.filter(item => item.category === catKey);
+                if (itemsInCat.length === 0) return;
+
+                const catDiv = document.createElement('div');
+                catDiv.className = 'space-y-2 bg-zinc-950/40 p-3.5 rounded-2xl border border-zinc-800';
+                catDiv.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow flex items-center gap-2"><span class="text-base">${categoryTitles[catKey].icon}</span> ${categoryTitles[catKey].title}</h4>`;
+
+                const gridDiv = document.createElement('div');
+                gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5';
+
+                itemsInCat.forEach(item => {
+                    const btn = document.createElement('div');
+                    btn.className = `p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${item.disponivel ? 'bg-green-950/40 border-green-600/50' : 'bg-red-950/40 border-red-600/50'}`;
+                    btn.innerHTML = `
+                        <div class="truncate">
+                            <p class="text-sm font-bold truncate text-white">${item.name}</p>
+                            <span class="text-xs ${item.disponivel ? 'text-green-400' : 'text-red-400'} font-semibold">${item.disponivel ? '● Disponível' : '● Esgotado'}</span>
+                        </div>
+                        <button onclick="toggleItemAvailability(${item.id})" class="text-xs px-3 py-1.5 rounded-lg ${item.disponivel ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} shrink-0 font-bold shadow-sm">${item.disponivel ? 'Esgotar' : 'Ativar'}</button>
+                    `;
+                    gridDiv.appendChild(btn);
+                });
+
+                catDiv.appendChild(gridDiv);
+                list.appendChild(catDiv);
             });
         }
 
@@ -698,7 +716,6 @@
                 document.getElementById('acrescimos-section').classList.remove('hidden');
             }
 
-            // Se for bebida mas não for refrigerante (ex: suco), esconde os acréscimos
             if (cat === 'bebidas' && !itemName.includes('refrigerante')) {
                 document.getElementById('acrescimos-section').classList.add('hidden');
                 return;
@@ -742,7 +759,6 @@
                         </div>
                     `;
                 } else {
-                    // Para bebidas, deixa a primeira marcada por padrão se nenhuma outra estiver
                     const checkedAttr = (isBebida && index === 0) ? 'checked' : '';
                     list.innerHTML += `
                         <label class="flex items-center justify-between p-3.5 bg-orange-50 rounded-xl border border-orange-200 cursor-pointer">
