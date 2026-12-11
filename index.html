@@ -86,7 +86,7 @@
 
     <!-- PAINEL ADMINISTRATIVO -->
     <div id="admin-panel" class="hidden bg-zinc-900 border-b-4 border-brand-yellow text-white py-5 px-4 shadow-2xl transition-all">
-        <div class="max-w-5xl mx-auto space-y-6">
+        <div class="max-w-5xl mx-auto space-y-5">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-sliders text-brand-yellow text-lg"></i>
@@ -95,22 +95,35 @@
                 <button onclick="toggleAdminPanel()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-xl text-zinc-200 font-semibold">Fechar ✕</button>
             </div>
 
-            <!-- Pedidos em Andamento para Finalizar -->
-            <div class="space-y-3">
+            <!-- Navegação interna do Painel: apenas 2 áreas separadas -->
+            <div class="grid grid-cols-2 gap-2.5 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800">
+                <button type="button" id="admin-tab-pedidos" onclick="switchAdminTab('pedidos')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-brand-yellow text-gray-900 transition-all">
+                    📦 Pedidos
+                </button>
+                <button type="button" id="admin-tab-cardapio" onclick="switchAdminTab('cardapio')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-zinc-300 hover:text-white transition-all">
+                    🍔 Cardápio e Acréscimos
+                </button>
+            </div>
+
+            <!-- ÁREA 1: SOMENTE PEDIDOS -->
+            <div id="admin-orders-section" class="space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">📦 Pedidos em Andamento (Marcar como Finalizado)</h3>
-                <div id="admin-orders-list" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                <div id="admin-orders-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                     <p class="text-xs text-zinc-400">Carregando pedidos...</p>
                 </div>
             </div>
 
-            <div class="space-y-4 pt-2 border-t border-zinc-800">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🧀 Gerenciar Acréscimos por Categoria</h3>
-                <div id="admin-addons-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div>
-            </div>
+            <!-- ÁREA 2: SOMENTE CARDÁPIO E ACRÉSCIMOS / INGREDIENTES -->
+            <div id="admin-menu-section" class="hidden space-y-6">
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🧀 Gerenciar Acréscimos por Categoria</h3>
+                    <div id="admin-addons-list" class="space-y-4 max-h-[380px] overflow-y-auto pr-1"></div>
+                </div>
 
-            <div class="space-y-4 pt-2 border-t border-zinc-800">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Produtos por Categoria</h3>
-                <div id="admin-items-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div>
+                <div class="space-y-4 pt-4 border-t border-zinc-800">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Produtos por Categoria</h3>
+                    <div id="admin-items-list" class="space-y-4 max-h-[380px] overflow-y-auto pr-1"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -439,6 +452,7 @@
         };
 
         let currentOrdersTab = 'andamento';
+        let currentAdminTab = 'pedidos';
         let unsubscribeClientOrders = null;
         let unsubscribeAdminOrders = null;
         let unsubscribeActiveBadge = null;
@@ -941,13 +955,35 @@
             });
         }
 
+        function switchAdminTab(tabName) {
+            currentAdminTab = tabName;
+
+            const tabPedidos = document.getElementById('admin-tab-pedidos');
+            const tabCardapio = document.getElementById('admin-tab-cardapio');
+            const ordersSection = document.getElementById('admin-orders-section');
+            const menuSection = document.getElementById('admin-menu-section');
+
+            if (tabName === 'pedidos') {
+                tabPedidos.className = "py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-brand-yellow text-gray-900 transition-all";
+                tabCardapio.className = "py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-zinc-300 hover:text-white transition-all";
+                ordersSection.classList.remove('hidden');
+                menuSection.classList.add('hidden');
+                renderAdminOrders();
+            } else {
+                tabCardapio.className = "py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-brand-yellow text-gray-900 transition-all";
+                tabPedidos.className = "py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-zinc-300 hover:text-white transition-all";
+                ordersSection.classList.add('hidden');
+                menuSection.classList.remove('hidden');
+                renderAdminAddons();
+                renderAdminItems();
+            }
+        }
+
         function toggleAdminPanel() {
             const panel = document.getElementById('admin-panel');
             panel.classList.toggle('hidden');
             if (!panel.classList.contains('hidden')) {
-                renderAdminOrders();
-                renderAdminAddons();
-                renderAdminItems();
+                switchAdminTab('pedidos');
             } else if (unsubscribeAdminOrders) {
                 unsubscribeAdminOrders();
                 unsubscribeAdminOrders = null;
@@ -959,9 +995,7 @@
             if (senha === "123456") {
                 let panel = document.getElementById('admin-panel');
                 panel.classList.remove('hidden');
-                renderAdminOrders();
-                renderAdminAddons();
-                renderAdminItems();
+                switchAdminTab('pedidos');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 showToast("🔐 Painel Admin desbloqueado!");
             } else if (senha !== null) { alert("Senha incorreta!"); }
