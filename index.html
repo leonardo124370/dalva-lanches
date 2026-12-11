@@ -799,7 +799,10 @@
                     await batchAddons.commit();
                 }
 
-                await db.collection("config").doc("contador").set({ ultimoNumero: 0 }, { merge: true });
+                const counterSnap = await db.collection("config").doc("contador").get();
+                if (!counterSnap.exists) {
+                    await db.collection("config").doc("contador").set({ ultimoNumero: 0 }, { merge: true });
+                }
 
                 db.collection("cardapio").orderBy("id").onSnapshot((snapshot) => {
                     menuData = [];
