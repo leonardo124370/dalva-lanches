@@ -69,7 +69,7 @@
     <!-- ÁREA OCULTA QUE É IMPRESSA NA IMPRESSORA -->
     <div id="printable-receipt" class="hidden"></div>
 
-    <!-- ALERTA PERSISTENTE DE PEDIDO CANCELADO (SÓ SAI QUANDO CLICAR NO X) -->
+    <!-- ALERTA PERSISTENTE DE PEDIDO CANCELADO (EXCLUSIVO DO ADMIN - SÓ SAI QUANDO CLICAR NO X) -->
     <div id="admin-cancel-alert-modal" class="fixed inset-0 z-[60] hidden">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md bg-zinc-950 border-2 border-red-500 text-white rounded-3xl shadow-2xl overflow-hidden">
@@ -77,7 +77,7 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <i class="fa-solid fa-triangle-exclamation text-yellow-300 text-2xl shrink-0 animate-pulse"></i>
                     <div class="min-w-0">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-red-100">Alerta de Cancelamento</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-red-100">Alerta de Cancelamento (Admin)</p>
                         <h3 id="cancel-alert-title" class="font-display font-extrabold text-lg text-white truncate">Pedido Cancelado!</h3>
                     </div>
                 </div>
@@ -579,6 +579,11 @@
         let cancelAlertQueue = [];
         let currentDisplayedCancelAlert = null;
 
+        function isAdminOpen() {
+            const panel = document.getElementById('admin-panel');
+            return Boolean(panel && !panel.classList.contains('hidden'));
+        }
+
         function normalizePhone(phone) {
             return String(phone || '').replace(/\D/g, '');
         }
@@ -592,6 +597,7 @@
         }
 
         function playCancelBeep() {
+            if (!isAdminOpen()) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
@@ -611,6 +617,7 @@
         }
 
         function enqueueCancelAlert(order) {
+            if (!isAdminOpen()) return;
             if (!order || !order.id || knownCancelledIds.has(order.id)) return;
             knownCancelledIds.add(order.id);
             cancelAlertQueue.push(order);
@@ -621,6 +628,11 @@
         function renderCancelAlertModal() {
             const modal = document.getElementById('admin-cancel-alert-modal');
             if (!modal) return;
+
+            if (!isAdminOpen()) {
+                modal.classList.add('hidden');
+                return;
+            }
 
             if (!currentDisplayedCancelAlert && cancelAlertQueue.length > 0) {
                 currentDisplayedCancelAlert = cancelAlertQueue.shift();
@@ -662,11 +674,14 @@
         }
 
         function startAdminCancelWatcher() {
-            if (unsubscribeAdminCancelWatcher) return;
+            if (!isAdminOpen() || unsubscribeAdminCancelWatcher) return;
 
+            adminWatcherInitialized = false;
             unsubscribeAdminCancelWatcher = db.collection("pedidos")
                 .where("status", "==", "cancelado")
                 .onSnapshot((snapshot) => {
+                    if (!isAdminOpen()) return;
+
                     if (!adminWatcherInitialized) {
                         snapshot.forEach(docSnap => knownCancelledIds.add(docSnap.id));
                         adminWatcherInitialized = true;
@@ -682,6 +697,18 @@
                 }, (err) => {
                     console.error("Erro ao monitorar cancelamentos:", err);
                 });
+        }
+
+        function stopAdminCancelWatcher() {
+            if (unsubscribeAdminCancelWatcher) {
+                unsubscribeAdminCancelWatcher();
+                unsubscribeAdminCancelWatcher = null;
+            }
+            adminWatcherInitialized = false;
+            cancelAlertQueue = [];
+            currentDisplayedCancelAlert = null;
+            const modal = document.getElementById('admin-cancel-alert-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function getOrderCreatedAtMs(order) {
@@ -1011,7 +1038,7 @@
 
         function renderAdminOrders() {
             const list = document.getElementById('admin-orders-list');
-            if (!list) return;
+            if (!list || !isAdminOpen()) return;
 
             if (unsubscribeAdminOrders) {
                 unsubscribeAdminOrders();
@@ -1023,6 +1050,7 @@
             unsubscribeAdminOrders = db.collection("pedidos")
                 .where("status", "==", currentAdminOrdersSubtab)
                 .onSnapshot((snapshot) => {
+                    if (!isAdminOpen()) return;
                     list.innerHTML = '';
                     adminOrdersCache = {};
 
@@ -1105,6 +1133,7 @@
         }
 
         async function adminCancelOrder(orderId, numero) {
+            if (!isAdminOpen()) return;
             const confirmar = confirm(`Deseja realmente cancelar o Pedido #${numero}?`);
             if (!confirmar) return;
             try {
@@ -1121,6 +1150,7 @@
         }
 
         function openAdminOrderDetailModal(orderId) {
+            if (!isAdminOpen()) return;
             const order = adminOrdersCache[orderId];
             if (!order) return;
 
@@ -1243,6 +1273,7 @@
         }
 
         function printAdminOrder(orderId) {
+            if (!isAdminOpen()) return;
             const order = adminOrdersCache[orderId];
             if (!order) {
                 showToast("⚠️ Pedido não encontrado para impressão.");
@@ -1453,17 +1484,15 @@
                     snapshot.forEach(doc => menuData.push(doc.data()));
                     const searchTerm = document.getElementById('search-input').value.trim();
                     if (searchTerm) searchItems(); else renderMenu();
-                    if (!document.getElementById('admin-panel').classList.contains('hidden')) renderAdminItems();
+                    if (isAdminOpen()) renderAdminItems();
                 });
 
                 db.collection("acrescimos").onSnapshot((snapshot) => {
                     addonsData = [];
                     snapshot.forEach(doc => addonsData.push({ id: doc.id, ...doc.data() }));
                     addonsData.sort((a, b) => (a.ordem || 99) - (b.ordem || 99));
-                    if (!document.getElementById('admin-panel').classList.contains('hidden')) renderAdminAddons();
+                    if (isAdminOpen()) renderAdminAddons();
                 });
-
-                startAdminCancelWatcher();
             } catch (error) {
                 console.error("Erro ao conectar com o Firestore:", error);
                 menuData = [...defaultMenuData];
@@ -1588,6 +1617,7 @@
         }
 
         function switchAdminTab(tabName) {
+            if (!isAdminOpen()) return;
             currentAdminTab = tabName;
 
             const tabPedidos = document.getElementById('admin-tab-pedidos');
@@ -1614,11 +1644,15 @@
         function toggleAdminPanel() {
             const panel = document.getElementById('admin-panel');
             panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
+            if (isAdminOpen()) {
+                startAdminCancelWatcher();
                 switchAdminTab('pedidos');
-            } else if (unsubscribeAdminOrders) {
-                unsubscribeAdminOrders();
-                unsubscribeAdminOrders = null;
+            } else {
+                stopAdminCancelWatcher();
+                if (unsubscribeAdminOrders) {
+                    unsubscribeAdminOrders();
+                    unsubscribeAdminOrders = null;
+                }
             }
         }
 
@@ -1627,6 +1661,7 @@
             if (senha === "123456") {
                 let panel = document.getElementById('admin-panel');
                 panel.classList.remove('hidden');
+                startAdminCancelWatcher();
                 switchAdminTab('pedidos');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 showToast("🔐 Painel Admin desbloqueado!");
