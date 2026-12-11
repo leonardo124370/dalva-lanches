@@ -178,14 +178,18 @@
                 <!-- Conteúdo preenchido dinamicamente -->
             </div>
 
-            <div class="p-4 bg-zinc-950 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button id="admin-detail-print-btn" type="button" class="w-full bg-brand-yellow hover:bg-yellow-300 active:scale-[0.99] text-gray-900 font-display font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
-                    <i class="fa-solid fa-print text-lg"></i>
-                    <span>Imprimir Comanda</span>
+            <div class="p-4 bg-zinc-950 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button id="admin-detail-print-btn" type="button" class="w-full bg-brand-yellow hover:bg-yellow-300 active:scale-[0.99] text-gray-900 font-display font-bold py-3.5 px-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Imprimir</span>
                 </button>
-                <button id="admin-detail-finalize-btn" type="button" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
-                    <i class="fa-solid fa-check text-lg"></i>
-                    <span>Marcar Finalizado</span>
+                <button id="admin-detail-cancel-btn" type="button" class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-display font-bold py-3.5 px-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-solid fa-ban"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button id="admin-detail-finalize-btn" type="button" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-3.5 px-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Finalizar</span>
                 </button>
             </div>
         </div>
@@ -274,7 +278,7 @@
         </div>
     </div>
 
-    <!-- Modal Meus Pedidos (Em andamento / Finalizados) -->
+    <!-- Modal Meus Pedidos (Em andamento / Finalizados / Cancelados) -->
     <div id="my-orders-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeMyOrdersModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-gray-50 border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -290,13 +294,16 @@
                 </button>
             </div>
 
-            <!-- Abas: Em andamento / Finalizados -->
-            <div class="bg-white flex border-b border-gray-200 text-sm font-display font-bold">
+            <!-- Abas: Em andamento / Finalizados / Cancelados -->
+            <div class="bg-white flex border-b border-gray-200 text-xs sm:text-sm font-display font-bold">
                 <button id="orders-tab-andamento" onclick="switchOrdersTab('andamento')" class="flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors">
                     Em andamento
                 </button>
                 <button id="orders-tab-finalizado" onclick="switchOrdersTab('finalizado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
                     Finalizados
+                </button>
+                <button id="orders-tab-cancelado" onclick="switchOrdersTab('cancelado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
+                    Cancelados
                 </button>
             </div>
 
@@ -510,7 +517,8 @@
         const db = firebase.firestore();
 
         const CONFIG = {
-            storeName: "Dalva Lanches"
+            storeName: "Dalva Lanches",
+            cancelWindowMs: 2 * 60 * 1000 // 2 minutos em milissegundos
         };
 
         let currentOrdersTab = 'andamento';
@@ -519,6 +527,8 @@
         let unsubscribeAdminOrders = null;
         let unsubscribeActiveBadge = null;
         let adminOrdersCache = {};
+        let clientOrdersCache = [];
+        let cancelCountdownInterval = null;
 
         function normalizePhone(phone) {
             return String(phone || '').replace(/\D/g, '');
@@ -530,6 +540,31 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function getOrderCreatedAtMs(order) {
+            if (!order) return 0;
+            if (typeof order.criadoEmMs === 'number' && order.criadoEmMs > 0) {
+                return order.criadoEmMs;
+            }
+            if (order.criadoEm) {
+                const parsed = new Date(order.criadoEm).getTime();
+                if (!Number.isNaN(parsed)) return parsed;
+            }
+            return 0;
+        }
+
+        function getRemainingCancelMs(order) {
+            const createdMs = getOrderCreatedAtMs(order);
+            if (!createdMs) return 0;
+            return (createdMs + CONFIG.cancelWindowMs) - Date.now();
+        }
+
+        function formatRemainingTime(ms) {
+            const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins}:${String(secs).padStart(2, '0')}`;
         }
 
         function getActiveClientPhone() {
@@ -573,6 +608,23 @@
                 }, () => {});
         }
 
+        function startCancelCountdownTimer() {
+            stopCancelCountdownTimer();
+            cancelCountdownInterval = setInterval(() => {
+                const modalHidden = document.getElementById('my-orders-modal').classList.contains('hidden');
+                if (!modalHidden && currentOrdersTab === 'andamento' && clientOrdersCache.length > 0) {
+                    renderClientOrdersCards();
+                }
+            }, 1000);
+        }
+
+        function stopCancelCountdownTimer() {
+            if (cancelCountdownInterval) {
+                clearInterval(cancelCountdownInterval);
+                cancelCountdownInterval = null;
+            }
+        }
+
         function openMyOrdersModal(initialTab = 'andamento') {
             currentOrdersTab = initialTab;
             const phoneInput = document.getElementById('orders-lookup-phone');
@@ -583,11 +635,13 @@
             document.getElementById('my-orders-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             switchOrdersTab(initialTab);
+            startCancelCountdownTimer();
         }
 
         function closeMyOrdersModal() {
             document.getElementById('my-orders-modal').classList.add('hidden');
             document.body.style.overflow = '';
+            stopCancelCountdownTimer();
             if (unsubscribeClientOrders) {
                 unsubscribeClientOrders();
                 unsubscribeClientOrders = null;
@@ -598,13 +652,18 @@
             currentOrdersTab = tab;
             const tabAndamento = document.getElementById('orders-tab-andamento');
             const tabFinalizado = document.getElementById('orders-tab-finalizado');
+            const tabCancelado = document.getElementById('orders-tab-cancelado');
+
+            tabAndamento.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
+            tabFinalizado.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
+            tabCancelado.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
 
             if (tab === 'andamento') {
                 tabAndamento.className = "flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors";
-                tabFinalizado.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
-            } else {
+            } else if (tab === 'finalizado') {
                 tabFinalizado.className = "flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors";
-                tabAndamento.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
+            } else {
+                tabCancelado.className = "flex-1 py-3.5 text-red-600 border-b-2 border-red-600 transition-colors";
             }
 
             renderClientOrdersList();
@@ -621,6 +680,76 @@
             renderClientOrdersList();
         }
 
+        function renderClientOrdersCards() {
+            const listEl = document.getElementById('my-orders-list');
+            listEl.innerHTML = '';
+
+            if (!clientOrdersCache.length) {
+                let vazioTexto = 'Nenhum pedido em andamento.';
+                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado.';
+                if (currentOrdersTab === 'cancelado') vazioTexto = 'Nenhum pedido cancelado.';
+                listEl.innerHTML = `<p class="text-center text-gray-500 py-10 text-sm font-medium">${vazioTexto}</p>`;
+                return;
+            }
+
+            clientOrdersCache.forEach(order => {
+                const itensHtml = (order.itens || []).map(item => {
+                    const qtd = item.quantity || item.qtd || 1;
+                    const nome = item.name || item.nome || 'Item';
+                    const detalhes = Array.isArray(item.customDetails) && item.customDetails.length
+                        ? `<div class="text-xs text-gray-500 pl-3">${item.customDetails.join(' • ')}</div>`
+                        : '';
+                    return `<div><span class="font-medium text-gray-800">${qtd}x ${nome}</span>${detalhes}</div>`;
+                }).join('');
+
+                let statusBadge = `<span class="bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-md">Em andamento</span>`;
+                if (order.status === 'finalizado') {
+                    statusBadge = `<span class="bg-zinc-600 text-white text-xs font-bold px-3 py-1 rounded-md">Finalizado</span>`;
+                } else if (order.status === 'cancelado') {
+                    statusBadge = `<span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-md">Cancelado</span>`;
+                }
+
+                let actionButtonsHtml = '';
+                if (order.status === 'andamento') {
+                    const remainingMs = getRemainingCancelMs(order);
+                    if (remainingMs > 0) {
+                        actionButtonsHtml = `
+                            <div class="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
+                                <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 font-medium">
+                                    ⏱️ Tempo para cancelar: <strong>${formatRemainingTime(remainingMs)}</strong> (até 2 min após o pedido)
+                                </p>
+                                <button type="button" onclick="clientCancelOrder('${order.id}', ${order.numero || 0})" class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-display font-bold text-sm py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-ban"></i>
+                                    <span>Cancelar pedido</span>
+                                </button>
+                            </div>
+                        `;
+                    }
+                } else if (order.status === 'finalizado' || order.status === 'cancelado') {
+                    actionButtonsHtml = `<button type="button" onclick="repeatOrderFromHistory('${order.id}')" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-display font-bold text-sm py-3 rounded-xl transition-all mt-3">Repetir pedido</button>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base text-gray-900">Pedido #${order.numero || '-'}</h3>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-xs text-gray-500">${escapeHtml(order.data || '')}</p>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm space-y-1.5">
+                        ${itensHtml}
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-sm font-semibold text-gray-700">Total</span>
+                        <span class="font-display font-extrabold text-base text-gray-900">${formatCurrency(order.total || 0)}</span>
+                    </div>
+                    ${actionButtonsHtml}
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
         function renderClientOrdersList() {
             const listEl = document.getElementById('my-orders-list');
             const phone = getActiveClientPhone();
@@ -629,6 +758,8 @@
                 unsubscribeClientOrders();
                 unsubscribeClientOrders = null;
             }
+
+            clientOrdersCache = [];
 
             if (!phone) {
                 listEl.innerHTML = `
@@ -645,61 +776,47 @@
                 .where("clienteTelefone", "==", phone)
                 .where("status", "==", currentOrdersTab)
                 .onSnapshot((snapshot) => {
-                    listEl.innerHTML = '';
-
-                    if (snapshot.empty) {
-                        const vazioTexto = currentOrdersTab === 'andamento'
-                            ? 'Nenhum pedido em andamento.'
-                            : 'Nenhum pedido finalizado.';
-                        listEl.innerHTML = `<p class="text-center text-gray-500 py-10 text-sm font-medium">${vazioTexto}</p>`;
-                        return;
-                    }
-
                     const pedidos = [];
                     snapshot.forEach(docSnap => pedidos.push({ id: docSnap.id, ...docSnap.data() }));
                     pedidos.sort((a, b) => (b.numero || 0) - (a.numero || 0));
-
-                    pedidos.forEach(order => {
-                        const itensHtml = (order.itens || []).map(item => {
-                            const qtd = item.quantity || item.qtd || 1;
-                            const nome = item.name || item.nome || 'Item';
-                            const detalhes = Array.isArray(item.customDetails) && item.customDetails.length
-                                ? `<div class="text-xs text-gray-500 pl-3">${item.customDetails.join(' • ')}</div>`
-                                : '';
-                            return `<div><span class="font-medium text-gray-800">${qtd}x ${nome}</span>${detalhes}</div>`;
-                        }).join('');
-
-                        const statusBadge = order.status === 'finalizado'
-                            ? `<span class="bg-zinc-600 text-white text-xs font-bold px-3 py-1 rounded-md">Finalizado</span>`
-                            : `<span class="bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-md">Em andamento</span>`;
-
-                        const repeatBtn = order.status === 'finalizado'
-                            ? `<button type="button" onclick="repeatOrderFromHistory('${order.id}')" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-display font-bold text-sm py-3 rounded-xl transition-all mt-3">Repetir pedido</button>`
-                            : '';
-
-                        const card = document.createElement('div');
-                        card.className = 'bg-white rounded-2xl p-4 border border-gray-200 shadow-sm space-y-2.5';
-                        card.innerHTML = `
-                            <div class="flex items-center justify-between">
-                                <h3 class="font-display font-bold text-base text-gray-900">Pedido #${order.numero || '-'}</h3>
-                                ${statusBadge}
-                            </div>
-                            <p class="text-xs text-gray-500">${order.data || ''}</p>
-                            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm space-y-1.5">
-                                ${itensHtml}
-                            </div>
-                            <div class="flex items-center justify-between pt-1">
-                                <span class="text-sm font-semibold text-gray-700">Total</span>
-                                <span class="font-display font-extrabold text-base text-gray-900">${formatCurrency(order.total || 0)}</span>
-                            </div>
-                            ${repeatBtn}
-                        `;
-                        listEl.appendChild(card);
-                    });
+                    clientOrdersCache = pedidos;
+                    renderClientOrdersCards();
                 }, (err) => {
                     console.error("Erro ao carregar pedidos:", err);
                     listEl.innerHTML = `<p class="text-center text-red-500 py-8 text-sm">Não foi possível carregar os pedidos agora.</p>`;
                 });
+        }
+
+        async function clientCancelOrder(orderId, numero) {
+            try {
+                const docRef = db.collection("pedidos").doc(orderId);
+                const snap = await docRef.get();
+                if (!snap.exists) {
+                    showToast("⚠️ Pedido não encontrado.");
+                    return;
+                }
+                const order = snap.data();
+                if (order.status !== "andamento") {
+                    showToast("⚠️ Este pedido não está mais em andamento.");
+                    return;
+                }
+                const remainingMs = getRemainingCancelMs(order);
+                if (remainingMs <= 0) {
+                    showToast("⏱️ O prazo de 2 minutos para cancelar já encerrou.");
+                    renderClientOrdersCards();
+                    return;
+                }
+
+                await docRef.update({
+                    status: "cancelado",
+                    canceladoPor: "cliente",
+                    canceladoEm: new Date().toISOString()
+                });
+                showToast(`🛑 Pedido #${numero} cancelado!`);
+            } catch (err) {
+                console.error("Erro ao cancelar pedido:", err);
+                showToast("⚠️ Não foi possível cancelar o pedido.");
+            }
         }
 
         async function repeatOrderFromHistory(orderId) {
@@ -767,9 +884,12 @@
                                 <p class="text-xs text-zinc-400 break-words">${escapeHtml(resumoItens)}</p>
                                 <p class="text-xs font-bold text-white">Total: ${formatCurrency(order.total || 0)} • ${order.tipoPedido === 'retirada' ? '🛍️ Retirada' : '🛵 Entrega'} • ${escapeHtml(order.pagamento || '')}</p>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap" onclick="event.stopPropagation()">
                                 <button type="button" onclick="printAdminOrder('${order.id}')" title="Imprimir Comanda" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 text-xs font-display font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
                                     <i class="fa-solid fa-print"></i> Imprimir
+                                </button>
+                                <button type="button" onclick="adminCancelOrder('${order.id}', ${order.numero || 0})" title="Cancelar Pedido" class="bg-red-600 hover:bg-red-700 text-white text-xs font-display font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-ban"></i> Cancelar
                                 </button>
                                 <button type="button" onclick="finalizeOrder('${order.id}', ${order.numero || 0})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-display font-bold px-3.5 py-2.5 rounded-xl shadow-sm">
                                     ✓ Finalizar
@@ -779,6 +899,22 @@
                         list.appendChild(row);
                     });
                 });
+        }
+
+        async function adminCancelOrder(orderId, numero) {
+            const confirmar = confirm(`Deseja realmente cancelar o Pedido #${numero}?`);
+            if (!confirmar) return;
+            try {
+                await db.collection("pedidos").doc(orderId).update({
+                    status: "cancelado",
+                    canceladoPor: "admin",
+                    canceladoEm: new Date().toISOString()
+                });
+                showToast(`🛑 Pedido #${numero} cancelado pelo painel!`);
+            } catch (error) {
+                console.error("Erro ao cancelar pedido no admin:", error);
+                showToast("⚠️ Erro ao cancelar pedido no Firebase!");
+            }
         }
 
         function openAdminOrderDetailModal(orderId) {
@@ -860,6 +996,10 @@
             `;
 
             document.getElementById('admin-detail-print-btn').onclick = () => printAdminOrder(order.id);
+            document.getElementById('admin-detail-cancel-btn').onclick = async () => {
+                await adminCancelOrder(order.id, order.numero || 0);
+                closeAdminOrderDetailModal();
+            };
             document.getElementById('admin-detail-finalize-btn').onclick = async () => {
                 await finalizeOrder(order.id, order.numero || 0);
                 closeAdminOrderDetailModal();
@@ -1823,6 +1963,7 @@
 
             let orderNumber = null;
             const agora = new Date();
+            const agoraMs = agora.getTime();
             const dataFormatada = `Em ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
             try {
@@ -1834,6 +1975,8 @@
                     status: "andamento",
                     tipoPedido: orderType,
                     data: dataFormatada,
+                    criadoEmMs: agoraMs,
+                    criadoEm: agora.toISOString(),
                     itens: itensSalvos,
                     subtotal: Number(subtotal),
                     taxaEntrega: Number(deliveryFee),
