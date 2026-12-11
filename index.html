@@ -35,9 +35,39 @@
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ESTILOS EXCLUSIVOS PARA IMPRESSÃO REAL (CUPOM / COMANDA) */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #printable-receipt, #printable-receipt * {
+                visibility: visible !important;
+            }
+            #printable-receipt {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: 80mm !important;
+                margin: 0 !important;
+                padding: 8px !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                font-size: 12px !important;
+                line-height: 1.35 !important;
+                box-shadow: none !important;
+                border: none !important;
+                display: block !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-brand-cream text-gray-800 antialiased pb-36 transition-colors duration-300">
+
+    <!-- ÁREA OCULTA QUE É IMPRESSA NA IMPRESSORA -->
+    <div id="printable-receipt" class="hidden"></div>
 
     <!-- Cabeçalho da Lanchonete -->
     <header class="bg-gradient-to-r from-brand-orange to-orange-600 text-white shadow-lg relative overflow-hidden">
@@ -107,8 +137,10 @@
 
             <!-- ÁREA 1: SOMENTE PEDIDOS -->
             <div id="admin-orders-section" class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">📦 Pedidos em Andamento (Marcar como Finalizado)</h3>
-                <div id="admin-orders-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">📦 Pedidos em Andamento (Clique no pedido para ver detalhes e imprimir)</h3>
+                </div>
+                <div id="admin-orders-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
                     <p class="text-xs text-zinc-400">Carregando pedidos...</p>
                 </div>
             </div>
@@ -124,6 +156,37 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Gerenciar Lanches e Produtos por Categoria</h3>
                     <div id="admin-items-list" class="space-y-4 max-h-[380px] overflow-y-auto pr-1"></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES E IMPRESSÃO DO PEDIDO (ADMIN) -->
+    <div id="admin-order-detail-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeAdminOrderDetailModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"></div>
+        <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-zinc-900 border-t sm:border border-zinc-700 text-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-zinc-950 px-5 py-4 flex items-center justify-between border-b border-zinc-800">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-receipt text-brand-yellow text-xl"></i>
+                    <h2 id="admin-detail-title" class="font-display font-bold text-lg sm:text-xl text-white">Pedido #0</h2>
+                </div>
+                <button onclick="closeAdminOrderDetailModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="admin-detail-body" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
+                <!-- Conteúdo preenchido dinamicamente -->
+            </div>
+
+            <div class="p-4 bg-zinc-950 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="admin-detail-print-btn" type="button" class="w-full bg-brand-yellow hover:bg-yellow-300 active:scale-[0.99] text-gray-900 font-display font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-print text-lg"></i>
+                    <span>Imprimir Comanda</span>
+                </button>
+                <button id="admin-detail-finalize-btn" type="button" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-check text-lg"></i>
+                    <span>Marcar Finalizado</span>
+                </button>
             </div>
         </div>
     </div>
@@ -237,7 +300,7 @@
                 </button>
             </div>
 
-            <!-- Busca por telefone caso acesse de outro aparelho ou ainda não tenha salvo -->
+            <!-- Busca por telefone -->
             <div class="px-4 pt-3 bg-gray-50">
                 <div class="flex gap-2">
                     <input type="tel" id="orders-lookup-phone" placeholder="Seu WhatsApp com DDD (Ex: 13999999999)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
@@ -456,9 +519,18 @@
         let unsubscribeClientOrders = null;
         let unsubscribeAdminOrders = null;
         let unsubscribeActiveBadge = null;
+        let adminOrdersCache = {};
 
         function normalizePhone(phone) {
             return String(phone || '').replace(/\D/g, '');
+        }
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function getActiveClientPhone() {
@@ -666,6 +738,7 @@
                 .where("status", "==", "andamento")
                 .onSnapshot((snapshot) => {
                     list.innerHTML = '';
+                    adminOrdersCache = {};
 
                     if (snapshot.empty) {
                         list.innerHTML = `<p class="text-xs text-zinc-400 bg-zinc-950/50 p-4 rounded-xl border border-zinc-800">Nenhum pedido em andamento no momento.</p>`;
@@ -673,29 +746,220 @@
                     }
 
                     const orders = [];
-                    snapshot.forEach(docSnap => orders.push({ id: docSnap.id, ...docSnap.data() }));
+                    snapshot.forEach(docSnap => {
+                        const data = { id: docSnap.id, ...docSnap.data() };
+                        adminOrdersCache[docSnap.id] = data;
+                        orders.push(data);
+                    });
                     orders.sort((a, b) => (a.numero || 0) - (b.numero || 0));
 
                     orders.forEach(order => {
                         const resumoItens = (order.itens || []).map(i => `${i.quantity || i.qtd || 1}x ${i.name || i.nome}`).join(', ');
                         const row = document.createElement('div');
-                        row.className = 'p-3.5 rounded-xl border border-amber-500/40 bg-zinc-950/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                        row.onclick = () => openAdminOrderDetailModal(order.id);
+                        row.className = 'p-3.5 rounded-xl border border-amber-500/40 bg-zinc-950/80 hover:bg-zinc-800/90 hover:border-brand-yellow cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3';
                         row.innerHTML = `
-                            <div class="space-y-1 min-w-0">
+                            <div class="space-y-1 min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="font-display font-bold text-sm text-brand-yellow">Pedido #${order.numero || '-'}</span>
-                                    <span class="text-xs text-zinc-300 font-semibold">• ${order.clienteNome || 'Cliente'} (${order.clienteTelefone || ''})</span>
+                                    <span class="text-xs text-zinc-300 font-semibold">• ${escapeHtml(order.clienteNome || 'Cliente')} (${escapeHtml(order.clienteTelefone || '')})</span>
+                                    <span class="text-[11px] bg-zinc-800 text-brand-yellow px-2 py-0.5 rounded-full font-semibold">👆 Clique para ver e imprimir</span>
                                 </div>
-                                <p class="text-xs text-zinc-400 break-words">${resumoItens}</p>
-                                <p class="text-xs font-bold text-white">Total: ${formatCurrency(order.total || 0)} • ${order.tipoPedido === 'retirada' ? 'Retirada' : 'Entrega'}</p>
+                                <p class="text-xs text-zinc-400 break-words">${escapeHtml(resumoItens)}</p>
+                                <p class="text-xs font-bold text-white">Total: ${formatCurrency(order.total || 0)} • ${order.tipoPedido === 'retirada' ? '🛍️ Retirada' : '🛵 Entrega'} • ${escapeHtml(order.pagamento || '')}</p>
                             </div>
-                            <button onclick="finalizeOrder('${order.id}', ${order.numero || 0})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-display font-bold px-4 py-2.5 rounded-xl shrink-0 shadow-sm">
-                                ✓ Marcar Finalizado
-                            </button>
+                            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                                <button type="button" onclick="printAdminOrder('${order.id}')" title="Imprimir Comanda" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 text-xs font-display font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-print"></i> Imprimir
+                                </button>
+                                <button type="button" onclick="finalizeOrder('${order.id}', ${order.numero || 0})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-display font-bold px-3.5 py-2.5 rounded-xl shadow-sm">
+                                    ✓ Finalizar
+                                </button>
+                            </div>
                         `;
                         list.appendChild(row);
                     });
                 });
+        }
+
+        function openAdminOrderDetailModal(orderId) {
+            const order = adminOrdersCache[orderId];
+            if (!order) return;
+
+            document.getElementById('admin-detail-title').textContent = `Pedido #${order.numero || '-'}`;
+
+            const isRetirada = order.tipoPedido === 'retirada';
+            const itensHtml = (order.itens || []).map(item => {
+                const qtd = item.quantity || item.qtd || 1;
+                const nome = item.name || item.nome || 'Item';
+                const precoUnit = Number(item.price || 0);
+                const subItem = precoUnit * qtd;
+                const detalhes = Array.isArray(item.customDetails) && item.customDetails.length
+                    ? `<div class="mt-1 pl-3 border-l-2 border-brand-orange space-y-0.5 text-xs text-amber-300">${item.customDetails.map(d => `<div>${escapeHtml(d)}</div>`).join('')}</div>`
+                    : '';
+                return `
+                    <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="font-bold text-white text-sm">${qtd}x ${escapeHtml(nome)}</span>
+                            <span class="font-bold text-brand-yellow text-sm shrink-0">${formatCurrency(subItem)}</span>
+                        </div>
+                        ${detalhes}
+                    </div>
+                `;
+            }).join('');
+
+            const addressHtml = isRetirada
+                ? `<p class="text-amber-300 font-bold">🛍️ RETIRADA NO BALCÃO</p>`
+                : `
+                    <p><span class="text-zinc-400">Bairro:</span> <strong class="text-white">${escapeHtml(order.bairro || '-')}</strong></p>
+                    <p><span class="text-zinc-400">Endereço:</span> <strong class="text-white">${escapeHtml(order.endereco || '-')}</strong></p>
+                    ${order.referencia ? `<p><span class="text-zinc-400">Referência:</span> <strong class="text-white">${escapeHtml(order.referencia)}</strong></p>` : ''}
+                `;
+
+            document.getElementById('admin-detail-body').innerHTML = `
+                <div class="flex items-center justify-between text-xs text-zinc-400 bg-zinc-950 px-3.5 py-2.5 rounded-xl border border-zinc-800">
+                    <span>${escapeHtml(order.data || '')}</span>
+                    <span class="bg-amber-400 text-gray-900 font-bold px-2.5 py-0.5 rounded-md">Em andamento</span>
+                </div>
+
+                <div class="bg-zinc-950/70 p-3.5 rounded-xl border border-zinc-800 space-y-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow mb-1">👤 Dados do Cliente</h4>
+                    <p><span class="text-zinc-400">Nome:</span> <strong class="text-white">${escapeHtml(order.clienteNome || '-')}</strong></p>
+                    <p><span class="text-zinc-400">Telefone:</span> <strong class="text-white">${escapeHtml(order.clienteTelefone || '-')}</strong></p>
+                    <div class="pt-1.5 mt-1.5 border-t border-zinc-800 space-y-1">
+                        ${addressHtml}
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🍔 Itens do Pedido</h4>
+                    <div class="space-y-2">
+                        ${itensHtml}
+                    </div>
+                </div>
+
+                <div class="bg-zinc-950/70 p-3.5 rounded-xl border border-zinc-800 space-y-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-yellow mb-1">💳 Pagamento e Valores</h4>
+                    <p><span class="text-zinc-400">Forma de Pagamento:</span> <strong class="text-white">${escapeHtml(order.pagamento || '-')}</strong></p>
+                    ${order.troco ? `<p><span class="text-zinc-400">Troco:</span> <strong class="text-amber-300">${escapeHtml(order.troco)}</strong></p>` : ''}
+                    <div class="pt-2 mt-2 border-t border-zinc-800 space-y-1 text-sm">
+                        <div class="flex justify-between text-zinc-300">
+                            <span>Subtotal:</span>
+                            <span>${formatCurrency(order.subtotal || 0)}</span>
+                        </div>
+                        ${!isRetirada ? `
+                        <div class="flex justify-between text-zinc-300">
+                            <span>Taxa de Entrega:</span>
+                            <span>${formatCurrency(order.taxaEntrega || 0)}</span>
+                        </div>` : ''}
+                        <div class="flex justify-between text-base font-extrabold text-brand-yellow pt-1 border-t border-zinc-800">
+                            <span>TOTAL:</span>
+                            <span>${formatCurrency(order.total || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('admin-detail-print-btn').onclick = () => printAdminOrder(order.id);
+            document.getElementById('admin-detail-finalize-btn').onclick = async () => {
+                await finalizeOrder(order.id, order.numero || 0);
+                closeAdminOrderDetailModal();
+            };
+
+            document.getElementById('admin-order-detail-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdminOrderDetailModal() {
+            document.getElementById('admin-order-detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function printAdminOrder(orderId) {
+            const order = adminOrdersCache[orderId];
+            if (!order) {
+                showToast("⚠️ Pedido não encontrado para impressão.");
+                return;
+            }
+
+            const isRetirada = order.tipoPedido === 'retirada';
+            const receiptEl = document.getElementById('printable-receipt');
+
+            const itensCupomHtml = (order.itens || []).map(item => {
+                const qtd = item.quantity || item.qtd || 1;
+                const nome = escapeHtml(item.name || item.nome || 'Item');
+                const sub = formatCurrency(Number(item.price || 0) * qtd);
+                const obsHtml = Array.isArray(item.customDetails) && item.customDetails.length
+                    ? item.customDetails.map(d => `<div style="padding-left:10px; font-size:11px;">* ${escapeHtml(d)}</div>`).join('')
+                    : '';
+                return `
+                    <div style="margin-bottom: 6px;">
+                        <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                            <span>${qtd}x ${nome}</span>
+                            <span>${sub}</span>
+                        </div>
+                        ${obsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            const entregaCupomHtml = isRetirada
+                ? `<div style="font-weight:bold; font-size:13px; margin:4px 0;">TIPO: RETIRADA NO LOCAL</div>`
+                : `
+                    <div style="font-weight:bold; font-size:13px; margin:4px 0;">TIPO: ENTREGA</div>
+                    <div><strong>Bairro:</strong> ${escapeHtml(order.bairro || '-')}</div>
+                    <div><strong>End:</strong> ${escapeHtml(order.endereco || '-')}</div>
+                    ${order.referencia ? `<div><strong>Ref:</strong> ${escapeHtml(order.referencia)}</div>` : ''}
+                `;
+
+            receiptEl.innerHTML = `
+                <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                    <div style="font-size:16px; font-weight:bold;">${CONFIG.storeName.toUpperCase()}</div>
+                    <div style="font-size:14px; font-weight:bold; margin-top:2px;">PEDIDO #${order.numero || '-'}</div>
+                    <div style="font-size:11px;">${escapeHtml(order.data || '')}</div>
+                </div>
+
+                <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                    <div><strong>Cliente:</strong> ${escapeHtml(order.clienteNome || '-')}</div>
+                    <div><strong>Tel:</strong> ${escapeHtml(order.clienteTelefone || '-')}</div>
+                    ${entregaCupomHtml}
+                </div>
+
+                <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                    <div style="font-weight:bold; margin-bottom:4px;">ITENS DO PEDIDO:</div>
+                    ${itensCupomHtml}
+                </div>
+
+                <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Subtotal:</span>
+                        <span>${formatCurrency(order.subtotal || 0)}</span>
+                    </div>
+                    ${!isRetirada ? `
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Taxa Entrega:</span>
+                        <span>${formatCurrency(order.taxaEntrega || 0)}</span>
+                    </div>` : ''}
+                    <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:bold; margin-top:4px;">
+                        <span>TOTAL:</span>
+                        <span>${formatCurrency(order.total || 0)}</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <div><strong>Pagamento:</strong> ${escapeHtml(order.pagamento || '-')}</div>
+                    ${order.troco ? `<div><strong>Troco:</strong> ${escapeHtml(order.troco)}</div>` : ''}
+                </div>
+
+                <div style="text-align:center; font-size:11px; margin-top:10px;">
+                    Obrigado pela preferência!
+                </div>
+            `;
+
+            // Dispara a janela real de impressão do navegador/sistema
+            setTimeout(() => {
+                window.print();
+            }, 100);
         }
 
         async function finalizeOrder(orderId, numero) {
