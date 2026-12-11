@@ -534,6 +534,7 @@
     <!-- SDKs Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <script>
         const firebaseConfig = {
@@ -1762,7 +1763,7 @@
             }
         }
 
-        function toggleAdminPanel() {
+        async function toggleAdminPanel() {
             const panel = document.getElementById('admin-panel');
             panel.classList.toggle('hidden');
             if (isAdminOpen()) {
@@ -1774,19 +1775,31 @@
                     unsubscribeAdminOrders();
                     unsubscribeAdminOrders = null;
                 }
+                try {
+                    await firebase.auth().signOut();
+                } catch (e) {}
             }
         }
 
-        function abrirPainelSecreto() {
-            let senha = prompt("Digite a senha do administrador:");
-            if (senha === "123456") {
-                let panel = document.getElementById('admin-panel');
+        async function abrirPainelSecreto() {
+            const email = prompt("Digite o e-mail do administrador:");
+            if (!email) return;
+
+            const senha = prompt("Digite a senha do administrador:");
+            if (!senha) return;
+
+            try {
+                await firebase.auth().signInWithEmailAndPassword(email.trim(), senha);
+                const panel = document.getElementById('admin-panel');
                 panel.classList.remove('hidden');
                 startAdminCancelWatcher();
                 switchAdminTab('pedidos');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                showToast("🔐 Painel Admin desbloqueado!");
-            } else if (senha !== null) { alert("Senha incorreta!"); }
+                showToast("🔐 Painel Admin autenticado!");
+            } catch (error) {
+                console.error("Erro no login do admin:", error);
+                alert("E-mail ou senha inválidos!");
+            }
         }
 
         function renderAdminAddons() {
