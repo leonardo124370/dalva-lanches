@@ -64,7 +64,6 @@
 
     <div id="printable-receipt" class="hidden"></div>
 
-    <!-- ALERTA PERSISTENTE DE PEDIDO CANCELADO (EXCLUSIVO DO ADMIN) -->
     <div id="admin-cancel-alert-modal" class="fixed inset-0 z-[60] hidden">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md bg-zinc-950 border-2 border-red-500 text-white rounded-3xl shadow-2xl overflow-hidden">
@@ -92,7 +91,6 @@
         </div>
     </div>
 
-    <!-- Cabeçalho da Lanchonete -->
     <header class="bg-gradient-to-r from-brand-orange to-orange-600 text-white shadow-lg relative overflow-hidden">
         <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand-yellow rounded-full opacity-20 blur-xl"></div>
         <div class="absolute left-10 -bottom-12 w-32 h-32 bg-brand-yellow rounded-full opacity-20 blur-lg"></div>
@@ -137,7 +135,6 @@
         </div>
     </header>
 
-    <!-- PAINEL ADMINISTRATIVO -->
     <div id="admin-panel" class="hidden bg-zinc-900 border-b-4 border-brand-yellow text-white py-5 px-4 shadow-2xl transition-all">
         <div class="max-w-5xl mx-auto space-y-5">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
@@ -192,7 +189,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE DETALHES E IMPRESSÃO DO PEDIDO (ADMIN) -->
+  
     <div id="admin-order-detail-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeAdminOrderDetailModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-zinc-900 border-t sm:border border-zinc-700 text-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -225,7 +222,7 @@
         </div>
     </div>
 
-    <!-- Navegação de Categorias -->
+   
     <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b border-orange-100 transition-colors">
         <div class="max-w-5xl mx-auto px-3 sm:px-4">
             <div class="flex items-center gap-2.5 overflow-x-auto py-3.5 no-scrollbar" id="category-nav">
@@ -240,7 +237,7 @@
         </div>
     </nav>
 
-    <!-- Conteúdo Principal -->
+    
     <main class="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <div id="home-repeat-container" class="mb-6 hidden">
             <button onclick="repeatLastOrderQuick()" class="w-full bg-gradient-to-r from-brand-yellow to-yellow-400 hover:from-yellow-400 hover:to-yellow-500 active:scale-[0.99] text-gray-900 border-2 border-orange-300 rounded-3xl p-4 sm:p-5 shadow-lg transition-all flex items-center justify-between gap-3 sm:gap-4 group">
@@ -281,7 +278,7 @@
         </div>
     </main>
 
-    <!-- Rodapé -->
+   
     <footer class="max-w-5xl mx-auto px-4 py-6 flex items-center justify-between">
         <button onclick="openMyOrdersModal()" class="text-xs sm:text-sm font-display font-bold text-brand-orangeDark hover:underline">
             <i class="fa-solid fa-bag-shopping mr-1"></i> Acompanhar Meus Pedidos
@@ -289,7 +286,6 @@
         <button onclick="abrirPainelSecreto()" style="opacity: 0.2; font-size: 11px;" class="text-gray-500 hover:opacity-100 transition-opacity p-2">painel</button>
     </footer>
 
-    <!-- Barra Flutuante -->
     <div id="floating-cart" class="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-40 max-w-3xl mx-auto transform translate-y-36 transition-transform duration-300">
         <div class="bg-gray-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-brand-yellow flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -308,7 +304,7 @@
         </div>
     </div>
 
-    <!-- Modal Meus Pedidos (Busca por Telefone + Nome Automático + Botão Avançar + Sem Cancelados para Cliente) -->
+
     <div id="my-orders-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeMyOrdersModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-gray-50 border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -324,7 +320,6 @@
                 </button>
             </div>
 
-            <!-- Abas do Cliente: apenas Em andamento e Finalizados (Cancelados não aparecem para o cliente) -->
             <div class="bg-white flex border-b border-gray-200 text-xs sm:text-sm font-display font-bold">
                 <button id="orders-tab-andamento" onclick="switchOrdersTab('andamento')" class="flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors">
                     Em andamento
@@ -334,7 +329,7 @@
                 </button>
             </div>
 
-            <!-- Busca por telefone com preenchimento automático do nome e botão Avançar -->
+        
             <div class="px-4 pt-3 bg-gray-50 space-y-2">
                 <div class="flex gap-2">
                     <input type="tel" id="orders-lookup-phone" oninput="handlePhoneLookupInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();advanceToOrdersByPhone();}" placeholder="Seu telefone com DDD (Ex: 13999999999)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
@@ -355,7 +350,7 @@
         </div>
     </div>
 
-    <!-- Modal de Personalização -->
+
     <div id="customize-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeCustomizeModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
@@ -386,7 +381,7 @@
         </div>
     </div>
 
-    <!-- Modal de Finalização -->
+
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -525,13 +520,12 @@
         </div>
     </div>
 
-    <!-- Notificação -->
+
     <div id="toast-notification" class="fixed top-16 left-4 right-4 sm:left-auto sm:right-4 z-50 bg-gray-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-brand-yellow flex items-center gap-3 transform -translate-y-32 sm:translate-y-0 sm:translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
         <i class="fa-solid fa-circle-check text-brand-yellow text-lg shrink-0"></i>
         <span id="toast-message" class="text-sm font-medium">Item adicionado!</span>
     </div>
 
-    <!-- SDKs Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
