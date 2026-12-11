@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Fonte Google Fonts: Poppins e Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -88,7 +88,7 @@
                 </div>
                 <button onclick="toggleAdminPanel()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-xl text-zinc-200 font-semibold">Fechar ✕</button>
             </div>
-            
+
             <div class="space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🧀 Gerenciar Acréscimos por Categoria</h3>
                 <div id="admin-addons-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div>
@@ -189,9 +189,9 @@
                 <h3 id="modal-item-title" class="font-display font-bold text-lg sm:text-xl text-gray-900">Personalizar Item</h3>
                 <button onclick="closeCustomizeModal()" class="w-9 h-9 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-base"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            
+
             <p id="modal-item-desc" class="text-sm text-gray-600 leading-relaxed"></p>
-            
+
             <div id="acrescimos-section" class="space-y-2.5">
                 <label id="acrescimos-label" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Acréscimos / Adicionais</label>
                 <div id="acrescimos-list" class="space-y-2.5"></div>
@@ -256,7 +256,7 @@
                     </div>
 
                     <h3 class="font-display font-bold text-sm text-brand-orangeDark uppercase tracking-wider flex items-center gap-2 pt-2 border-t border-orange-200/60"><i class="fa-solid fa-user"></i> Identificação</h3>
-                    
+
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Seu Nome *</label>
                         <input type="text" id="customer-name" placeholder="Ex: João Silva" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
@@ -397,6 +397,27 @@
             }
         }
 
+        const defaultAddonsData = [
+            { id: "lanche_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 1, target: "lanches" },
+            { id: "lanche_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 2, target: "lanches" },
+            { id: "lanche_fritas", name: "Fritas", price: 3.00, disponivel: true, ordem: 3, target: "lanches" },
+            { id: "lanche_hamburguer", name: "Hambúrguer Caseiro", price: 10.00, disponivel: true, ordem: 4, target: "lanches" },
+            { id: "porcao_cheddar", name: "Cheddar", price: 6.00, disponivel: true, ordem: 5, target: "porcoes" },
+            { id: "porcao_catupiry", name: "Catupiry", price: 6.00, disponivel: true, ordem: 6, target: "porcoes" },
+            { id: "porcao_bacon", name: "Bacon", price: 6.00, disponivel: true, ordem: 7, target: "porcoes" },
+            { id: "pastel_cheddar", name: "Cheddar", price: 4.00, disponivel: true, ordem: 8, target: "Pastel" },
+            { id: "pastel_catupiry", name: "Catupiry", price: 4.00, disponivel: true, ordem: 9, target: "Pastel" },
+            { id: "pastel_milho", name: "Milho", price: 3.00, disponivel: true, ordem: 10, target: "Pastel" },
+            { id: "pastel_azeitona", name: "Azeitona", price: 3.00, disponivel: true, ordem: 11, target: "Pastel" },
+            { id: "pastel_palmito", name: "Palmito", price: 5.00, disponivel: true, ordem: 12, target: "Pastel" },
+            { id: "pastel_queijo", name: "Queijo Extra", price: 4.00, disponivel: true, ordem: 13, target: "Pastel" },
+            { id: "panqueca_cheddar", name: "Cheddar", price: 5.00, disponivel: true, ordem: 14, target: "Panqueca" },
+            { id: "panqueca_catupiry", name: "Catupiry", price: 5.00, disponivel: true, ordem: 15, target: "Panqueca" },
+            { id: "bebida_coca", name: "Coca-Cola 350ml", price: 0.00, disponivel: true, ordem: 16, target: "bebidas" },
+            { id: "bebida_fanta", name: "Fanta Laranja 350ml", price: 0.00, disponivel: true, ordem: 17, target: "bebidas" },
+            { id: "bebida_schweppes", name: "Schweppes Citrus 350ml", price: 0.00, disponivel: true, ordem: 18, target: "bebidas" }
+        ];
+
         const defaultMenuData = [
             { id: 1, category: "lanches-normais", name: "Misto", description: "Pão, molhos, ervilha, milho, queijo e presunto.", price: 12.00, badge: "", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 2, category: "lanches-normais", name: "X-Burguer", description: "Pão, molhos, ervilha, milho, hambúrguer, queijo e presunto.", price: 14.00, badge: "", image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80", disponivel: true },
@@ -435,10 +456,7 @@
             { id: 25, category: "bebidas", name: "Suco Natural de Laranja 500ml", description: "Espremido na hora, 100% natural e refrescante.", price: 14.00, badge: "Natural 🍊", image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 26, category: "Pastel", name: "Pastel de carne", description: "Massa crocante e sequinha recheada com carne moída suculenta, bem temperada e refogada no ponto certo.", price: 10.00, badge: "Pastéis", image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=500&q=80", disponivel: true },
             { id: 27, category: "Pastel", name: "Mini Churros com Doce de Leite", description: "8 unidades de mini churros polvilhados com açúcar e canela.", price: 15.00, badge: "Irresistível", image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 301, category: "Panqueca", name: "Panqueca de Frango com Catupiry", description: "Massa leve recheada com frango desfiado e catupiry original.", price: 24.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 302, category: "Panqueca", name: "Panqueca de Calabresa com Cheddar", description: "Massa leve recheada com calabresa moída e cheddar cremoso.", price: 23.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true },
-            { id: 303, category: "Panqueca", name: "Panqueca Quatro Queijos", description: "Massa leve recheada com mix de queijos selecionados ao molho especial.", price: 25.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
+            { id: 300, category: "Panqueca", name: "Panqueca de Carne", description: "Massa leve recheada com carne moída temperada, molho de tomate e queijo.", price: 22.00, badge: "Panquecas", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80", disponivel: true }
         ];
 
         let menuData = [];
@@ -718,7 +736,7 @@
 
             const cat = selectedProductForCustomize.category;
             const itemName = selectedProductForCustomize.name.toLowerCase();
-            
+
             if (cat === 'hamburgueres') {
                 document.getElementById('acrescimos-section').classList.add('hidden');
                 return;
@@ -787,7 +805,7 @@
         function handleAddonCheckboxChange(checkbox) {
             if (!selectedProductForCustomize) return;
             const cat = selectedProductForCustomize.category;
-            
+
             if (cat === 'Panqueca' || cat === 'Pastel') {
                 const checkedBoxes = document.querySelectorAll('.addon-checkbox:checked');
                 if (checkedBoxes.length > 3) {
@@ -805,7 +823,7 @@
 
             document.getElementById('modal-item-title').textContent = selectedProductForCustomize.name;
             document.getElementById('modal-item-desc').textContent = selectedProductForCustomize.description;
-            
+
             const acrescimosSec = document.getElementById('acrescimos-section');
             const obsSec = document.getElementById('obs-section');
             const cat = selectedProductForCustomize.category;
@@ -846,7 +864,7 @@
             if (!selectedProductForCustomize) return;
             let total = Number(selectedProductForCustomize.price);
             const cat = selectedProductForCustomize.category;
-            
+
             if (cat === 'bebidas') {
                 const selectedRadio = document.querySelector('input[name="sabor_bebida_group"]:checked');
                 if (selectedRadio) {
@@ -1175,4 +1193,3 @@
         window.onload = () => { checkStoreOpenStatus(); initFirebaseMenu(); checkSavedData(); toggleChangeField(); };
     </script>
 </body>
-</html>
