@@ -303,7 +303,7 @@
             <!-- Busca por telefone -->
             <div class="px-4 pt-3 bg-gray-50">
                 <div class="flex gap-2">
-                    <input type="tel" id="orders-lookup-phone" placeholder="Seu WhatsApp com DDD (Ex: 13999999999)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
+                    <input type="tel" id="orders-lookup-phone" placeholder="Seu telefone com DDD (Ex: 13999999999)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
                     <button type="button" onclick="lookupOrdersByPhone()" class="bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shrink-0">
                         Buscar
                     </button>
@@ -398,7 +398,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Número de Telefone / WhatsApp *</label>
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Número de Telefone *</label>
                         <input type="tel" id="customer-phone" placeholder="Ex: (13) 99999-9999" class="w-full px-4 py-3 bg-white rounded-xl border border-orange-200 focus:border-brand-orange focus:outline-none text-base text-gray-900">
                     </div>
 
@@ -452,7 +452,7 @@
                             <span id="pix-cnpj-text" class="font-mono text-sm font-bold text-gray-800">51741918000122</span>
                             <button type="button" onclick="copyPixKey()" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-sm transition-all flex items-center gap-1.5"><i class="fa-regular fa-copy"></i> Copiar</button>
                         </div>
-                        <p class="text-xs text-gray-500">Faça o Pix antes de enviar o pedido e envie o comprovante no WhatsApp!</p>
+                        <p class="text-xs text-gray-500">Faça o Pix antes de confirmar o pedido.</p>
                     </div>
 
                     <div id="change-container" class="hidden">
@@ -478,9 +478,9 @@
             </div>
 
             <div class="p-4 bg-gray-50 border-t border-gray-200">
-                <button onclick="sendOrderToWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-4 px-6 rounded-2xl shadow-lg shadow-green-600/25 transition-all flex items-center justify-center gap-3 text-base sm:text-lg">
-                    <i class="fa-brands fa-whatsapp text-2xl"></i>
-                    <span>Enviar Pedido via WhatsApp</span>
+                <button onclick="submitOrder()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-display font-bold py-4 px-6 rounded-2xl shadow-lg shadow-green-600/25 transition-all flex items-center justify-center gap-3 text-base sm:text-lg">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                    <span>Confirmar Pedido</span>
                 </button>
             </div>
         </div>
@@ -510,7 +510,6 @@
         const db = firebase.firestore();
 
         const CONFIG = {
-            whatsappNumber: "5513988259520",
             storeName: "Dalva Lanches"
         };
 
@@ -615,7 +614,7 @@
             const raw = document.getElementById('orders-lookup-phone').value;
             const clean = normalizePhone(raw);
             if (clean.length < 10) {
-                showToast("⚠️ Digite seu WhatsApp com DDD!");
+                showToast("⚠️ Digite seu telefone com DDD!");
                 return;
             }
             updateActiveOrdersBadge();
@@ -634,7 +633,7 @@
             if (!phone) {
                 listEl.innerHTML = `
                     <div class="text-center py-10 text-gray-500 text-sm">
-                        <p>Digite seu WhatsApp acima ou faça seu primeiro pedido para acompanhar aqui.</p>
+                        <p>Digite seu telefone acima ou faça seu primeiro pedido para acompanhar aqui.</p>
                     </div>
                 `;
                 return;
@@ -956,7 +955,6 @@
                 </div>
             `;
 
-            // Dispara a janela real de impressão do navegador/sistema
             setTimeout(() => {
                 window.print();
             }, 100);
@@ -1782,7 +1780,7 @@
             });
         }
 
-        async function sendOrderToWhatsApp() {
+        async function submitOrder() {
             const orderType = document.querySelector('input[name="order-type"]:checked').value;
             const name = document.getElementById('customer-name').value.trim();
             const phoneRaw = document.getElementById('customer-phone').value.trim();
@@ -1792,7 +1790,7 @@
 
             let neighborhood = "", address = "", reference = "";
             if (!name || !phoneRaw || cleanPhone.length < 10) {
-                showToast("⚠️ Preencha seu nome e WhatsApp com DDD!");
+                showToast("⚠️ Preencha seu nome e telefone com DDD!");
                 return;
             }
 
@@ -1803,12 +1801,10 @@
                 if (!neighborhood || !address) { showToast("⚠️ Preencha o bairro e o endereço!"); return; }
             }
 
-            let subtotal = 0, itemsText = "";
+            let subtotal = 0;
             const itensSalvos = cart.map(item => {
                 const itemTotal = item.price * item.quantity;
                 subtotal += itemTotal;
-                itemsText += `▫️ *${item.quantity}x ${item.name}* - ${formatCurrency(itemTotal)}\n`;
-                item.customDetails?.forEach(det => { itemsText += `   └ ${det}\n`; });
                 return {
                     id: item.id,
                     name: item.name,
@@ -1851,29 +1847,16 @@
                 updateActiveOrdersBadge();
             } catch (err) {
                 console.error("Erro ao registrar pedido no Firestore:", err);
-                showToast("⚠️ Pedido irá ao WhatsApp, mas verifique as regras de 'pedidos' no Firebase.");
+                showToast("⚠️ Erro ao registrar pedido. Verifique as regras do Firebase.");
+                return;
             }
 
-            let message = `🍔 *NOVO PEDIDO${orderNumber ? ` #${orderNumber}` : ''} - ${CONFIG.storeName.toUpperCase()}* 🍔\n\n`;
-            message += `📌 *Tipo:* ${orderType === 'retirada' ? '🛍️ RETIRADA NO LOCAL' : '🛵 ENTREGA'}\n\n`;
-            message += `📋 *ITENS:*\n${itemsText}\n`;
-            message += `───────────────────\n`;
-            message += `📦 Subtotal: ${formatCurrency(subtotal)}\n`;
-            if (orderType === 'entrega') message += `🏍️ Taxa (${neighborhood}): ${formatCurrency(deliveryFee)}\n`;
-            message += `💰 *TOTAL: ${formatCurrency(total)}*\n`;
-            message += `───────────────────\n👤 *CLIENTE:*\n• Nome: ${name}\n• Telefone: ${phoneRaw}\n`;
-            if (orderType === 'entrega') message += `• Endereço: ${address}\n` + (reference ? `• Ref: ${reference}\n` : '');
-            message += `• Pagamento: ${payment}\n`;
-            if (payment === "PIX") message += `• Chave Pix (CNPJ): 51.741.918/0001-22\n`;
-            if (payment === "Dinheiro" && change) message += `• Troco para: ${change}\n`;
-
-            window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
             cart = [];
             updateCartUI();
             closeCheckoutModal();
             checkSavedData();
             openMyOrdersModal('andamento');
-            showToast(orderNumber ? `🎉 Pedido #${orderNumber} em andamento!` : "🎉 Pedido enviado!");
+            showToast(orderNumber ? `🎉 Pedido #${orderNumber} enviado com sucesso!` : "🎉 Pedido enviado com sucesso!");
         }
 
         window.onload = () => {
