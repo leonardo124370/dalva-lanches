@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Dalva Lanches | Cardápio Digital</title>
-    <!-- Carregando Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Carregando Font Awesome para ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fonte Google Fonts: Poppins e Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
     <script>
@@ -36,7 +33,6 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* ESTILOS EXCLUSIVOS PARA IMPRESSÃO REAL (CUPOM / COMANDA) */
         @media print {
             body * {
                 visibility: hidden !important;
@@ -66,10 +62,9 @@
 </head>
 <body class="bg-brand-cream text-gray-800 antialiased pb-36 transition-colors duration-300">
 
-    <!-- ÁREA OCULTA QUE É IMPRESSA NA IMPRESSORA -->
     <div id="printable-receipt" class="hidden"></div>
 
-    <!-- ALERTA PERSISTENTE DE PEDIDO CANCELADO (EXCLUSIVO DO ADMIN - SÓ SAI QUANDO CLICAR NO X) -->
+    <!-- ALERTA PERSISTENTE DE PEDIDO CANCELADO (EXCLUSIVO DO ADMIN) -->
     <div id="admin-cancel-alert-modal" class="fixed inset-0 z-[60] hidden">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md bg-zinc-950 border-2 border-red-500 text-white rounded-3xl shadow-2xl overflow-hidden">
@@ -86,9 +81,7 @@
                 </button>
             </div>
 
-            <div id="cancel-alert-body" class="p-5 space-y-3 text-sm">
-                <!-- Preenchido dinamicamente -->
-            </div>
+            <div id="cancel-alert-body" class="p-5 space-y-3 text-sm"></div>
 
             <div class="px-5 pb-5 flex items-center justify-between gap-3">
                 <span id="cancel-alert-queue-count" class="text-xs text-zinc-400 font-semibold"></span>
@@ -155,7 +148,6 @@
                 <button onclick="toggleAdminPanel()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-xl text-zinc-200 font-semibold">Fechar ✕</button>
             </div>
 
-            <!-- Navegação interna do Painel: apenas 2 áreas separadas -->
             <div class="grid grid-cols-2 gap-2.5 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800">
                 <button type="button" id="admin-tab-pedidos" onclick="switchAdminTab('pedidos')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-brand-yellow text-gray-900 transition-all">
                     📦 Pedidos e Histórico
@@ -165,7 +157,6 @@
                 </button>
             </div>
 
-            <!-- ÁREA 1: PEDIDOS E HISTÓRICO (ANDAMENTO / FINALIZADOS / CANCELADOS) -->
             <div id="admin-orders-section" class="space-y-3">
                 <div class="grid grid-cols-3 gap-2 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800 text-xs font-display font-bold">
                     <button type="button" id="admin-subtab-andamento" onclick="switchAdminOrdersSubtab('andamento')" class="py-2 px-2.5 rounded-lg bg-amber-400 text-gray-900 transition-all">
@@ -187,7 +178,6 @@
                 </div>
             </div>
 
-            <!-- ÁREA 2: SOMENTE CARDÁPIO E ACRÉSCIMOS / INGREDIENTES -->
             <div id="admin-menu-section" class="hidden space-y-6">
                 <div class="space-y-4">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-brand-yellow">🧀 Gerenciar Acréscimos por Categoria</h3>
@@ -216,9 +206,7 @@
                 </button>
             </div>
 
-            <div id="admin-detail-body" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
-                <!-- Conteúdo preenchido dinamicamente -->
-            </div>
+            <div id="admin-detail-body" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
 
             <div id="admin-detail-footer" class="p-4 bg-zinc-950 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button id="admin-detail-print-btn" type="button" class="w-full bg-brand-yellow hover:bg-yellow-300 active:scale-[0.99] text-gray-900 font-display font-bold py-3.5 px-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
@@ -320,7 +308,7 @@
         </div>
     </div>
 
-    <!-- Modal Meus Pedidos (Título fixo: Meus pedidos) -->
+    <!-- Modal Meus Pedidos (Busca por Telefone + Nome Automático + Botão Avançar + Sem Cancelados para Cliente) -->
     <div id="my-orders-modal" class="fixed inset-0 z-50 hidden">
         <div onclick="closeMyOrdersModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-gray-50 border-t sm:border border-gray-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -336,7 +324,7 @@
                 </button>
             </div>
 
-            <!-- Abas: Em andamento / Finalizados / Cancelados -->
+            <!-- Abas do Cliente: apenas Em andamento e Finalizados (Cancelados não aparecem para o cliente) -->
             <div class="bg-white flex border-b border-gray-200 text-xs sm:text-sm font-display font-bold">
                 <button id="orders-tab-andamento" onclick="switchOrdersTab('andamento')" class="flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors">
                     Em andamento
@@ -344,28 +332,25 @@
                 <button id="orders-tab-finalizado" onclick="switchOrdersTab('finalizado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
                     Finalizados
                 </button>
-                <button id="orders-tab-cancelado" onclick="switchOrdersTab('cancelado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
-                    Cancelados
-                </button>
             </div>
 
-            <!-- Busca por número do pedido com prévia do nome e botão Avançar -->
+            <!-- Busca por telefone com preenchimento automático do nome e botão Avançar -->
             <div class="px-4 pt-3 bg-gray-50 space-y-2">
                 <div class="flex gap-2">
-                    <input type="number" min="1" id="orders-lookup-number" oninput="handleOrderNumberInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();advanceToOrderByNumber();}" placeholder="Número do pedido (Ex: 12)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
-                    <button type="button" id="orders-advance-btn" onclick="advanceToOrderByNumber()" class="bg-brand-orange hover:bg-brand-orangeDark active:scale-[0.99] text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shrink-0 flex items-center gap-1.5 transition-all">
+                    <input type="tel" id="orders-lookup-phone" oninput="handlePhoneLookupInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();advanceToOrdersByPhone();}" placeholder="Seu telefone com DDD (Ex: 13999999999)" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
+                    <button type="button" id="orders-advance-btn" onclick="advanceToOrdersByPhone()" class="bg-brand-orange hover:bg-brand-orangeDark active:scale-[0.99] text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shrink-0 flex items-center gap-1.5 transition-all">
                         <span>Avançar</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
-                <div id="order-number-owner-preview" class="hidden bg-white border border-orange-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-gray-800 flex items-center justify-between gap-2">
-                    <span id="order-number-owner-text" class="font-semibold text-gray-900"></span>
-                    <span id="order-number-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-brand-orangeDark"></span>
+                <div id="order-phone-owner-preview" class="hidden bg-white border border-orange-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-gray-800 flex items-center justify-between gap-2">
+                    <span id="order-phone-owner-text" class="font-semibold text-gray-900"></span>
+                    <span id="order-phone-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-brand-orangeDark"></span>
                 </div>
             </div>
 
             <div id="my-orders-list" class="p-4 overflow-y-auto flex-1 space-y-4">
-                <p class="text-center text-gray-500 py-10 text-sm">Nenhum pedido em andamento.</p>
+                <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone e clique em Avançar.</p>
             </div>
         </div>
     </div>
@@ -579,7 +564,7 @@
         let clientOrdersCache = [];
         let cancelCountdownInterval = null;
         let lookupDebounceTimer = null;
-        let matchedOrderByNumber = null;
+        let matchedClientByPhone = null;
         let activeFilterPhone = '';
 
         let adminWatcherInitialized = false;
@@ -805,10 +790,10 @@
             }
         }
 
-        function setOrderNumberPreview(text, pillText = '', isError = false) {
-            const previewBox = document.getElementById('order-number-owner-preview');
-            const ownerText = document.getElementById('order-number-owner-text');
-            const pillEl = document.getElementById('order-number-status-pill');
+        function setPhoneOwnerPreview(text, pillText = '', isError = false) {
+            const previewBox = document.getElementById('order-phone-owner-preview');
+            const ownerText = document.getElementById('order-phone-owner-text');
+            const pillEl = document.getElementById('order-phone-status-pill');
             if (!previewBox || !ownerText || !pillEl) return;
 
             if (!text) {
@@ -829,118 +814,122 @@
             previewBox.classList.remove('hidden');
         }
 
-        function handleOrderNumberInput() {
-            const raw = String(document.getElementById('orders-lookup-number')?.value || '').replace(/\D/g, '');
-            matchedOrderByNumber = null;
+        async function findClientByPhone(cleanPhone) {
+            const snap = await db.collection("pedidos")
+                .where("clienteTelefone", "==", cleanPhone)
+                .get();
+
+            const visibleOrders = [];
+            snap.forEach(docSnap => {
+                const data = { id: docSnap.id, ...docSnap.data() };
+                if (data.status !== 'cancelado') {
+                    visibleOrders.push(data);
+                }
+            });
+
+            if (visibleOrders.length === 0) return null;
+
+            visibleOrders.sort((a, b) => (b.numero || 0) - (a.numero || 0));
+            return {
+                phone: cleanPhone,
+                name: visibleOrders[0].clienteNome || 'Cliente',
+                orders: visibleOrders
+            };
+        }
+
+        function handlePhoneLookupInput() {
+            const cleanPhone = normalizePhone(document.getElementById('orders-lookup-phone')?.value || '');
+            matchedClientByPhone = null;
 
             if (lookupDebounceTimer) {
                 clearTimeout(lookupDebounceTimer);
                 lookupDebounceTimer = null;
             }
 
-            if (!raw) {
-                setOrderNumberPreview('');
+            if (!cleanPhone) {
+                setPhoneOwnerPreview('');
                 return;
             }
 
-            const orderNum = Number(raw);
-            if (!Number.isInteger(orderNum) || orderNum <= 0) {
-                setOrderNumberPreview('');
+            if (cleanPhone.length < 10) {
+                setPhoneOwnerPreview('Digite o telefone completo com DDD...', 'Digitando');
                 return;
             }
 
-            setOrderNumberPreview(`Buscando pedido #${orderNum}...`, 'Aguarde');
+            setPhoneOwnerPreview('Buscando pedidos pelo telefone...', 'Aguarde');
 
             lookupDebounceTimer = setTimeout(async () => {
                 try {
-                    const snap = await db.collection("pedidos")
-                        .where("numero", "==", orderNum)
-                        .limit(1)
-                        .get();
+                    const result = await findClientByPhone(cleanPhone);
+                    const currentPhone = normalizePhone(document.getElementById('orders-lookup-phone')?.value || '');
+                    if (currentPhone !== cleanPhone) return;
 
-                    const currentNum = Number(String(document.getElementById('orders-lookup-number')?.value || '').replace(/\D/g, ''));
-                    if (currentNum !== orderNum) return;
-
-                    if (snap.empty) {
-                        matchedOrderByNumber = null;
-                        setOrderNumberPreview(`Pedido #${orderNum} não encontrado`, 'Não encontrado', true);
+                    if (!result) {
+                        matchedClientByPhone = null;
+                        setPhoneOwnerPreview('Nenhum pedido encontrado para este telefone', 'Não encontrado', true);
                         return;
                     }
 
-                    const found = { id: snap.docs[0].id, ...snap.docs[0].data() };
-                    matchedOrderByNumber = found;
-                    const clientName = found.clienteNome || 'Cliente sem nome';
-                    const statusLabel = found.status === 'finalizado'
-                        ? 'Finalizado'
-                        : (found.status === 'cancelado' ? 'Cancelado' : 'Em andamento');
-
-                    setOrderNumberPreview(`Pedido #${orderNum} — ${clientName}`, statusLabel, false);
+                    matchedClientByPhone = result;
+                    setPhoneOwnerPreview(result.name, `${result.orders.length} pedido(s)`, false);
                 } catch (err) {
-                    console.error("Erro ao consultar número do pedido:", err);
-                    matchedOrderByNumber = null;
-                    setOrderNumberPreview("Erro ao consultar número do pedido", 'Erro', true);
+                    console.error("Erro ao buscar telefone:", err);
+                    matchedClientByPhone = null;
+                    setPhoneOwnerPreview("Erro ao consultar telefone", 'Erro', true);
                 }
             }, 250);
         }
 
-        async function advanceToOrderByNumber() {
-            const raw = String(document.getElementById('orders-lookup-number')?.value || '').replace(/\D/g, '');
-            const orderNum = Number(raw);
+        async function advanceToOrdersByPhone() {
+            const cleanPhone = normalizePhone(document.getElementById('orders-lookup-phone')?.value || '');
 
-            if (!orderNum || orderNum <= 0) {
-                showToast("⚠️ Digite o número do pedido para avançar!");
+            if (cleanPhone.length < 10) {
+                showToast("⚠️ Digite um número de telefone válido com DDD!");
                 return;
             }
 
-            let targetOrder = matchedOrderByNumber && Number(matchedOrderByNumber.numero) === orderNum
-                ? matchedOrderByNumber
+            let foundClient = matchedClientByPhone && matchedClientByPhone.phone === cleanPhone
+                ? matchedClientByPhone
                 : null;
 
-            if (!targetOrder) {
+            if (!foundClient) {
                 try {
-                    const snap = await db.collection("pedidos")
-                        .where("numero", "==", orderNum)
-                        .limit(1)
-                        .get();
-
-                    if (!snap.empty) {
-                        targetOrder = { id: snap.docs[0].id, ...snap.docs[0].data() };
-                        matchedOrderByNumber = targetOrder;
-                    }
+                    foundClient = await findClientByPhone(cleanPhone);
+                    matchedClientByPhone = foundClient;
                 } catch (err) {
-                    console.error("Erro ao avançar pelo número do pedido:", err);
+                    console.error("Erro ao avançar pelo telefone:", err);
                 }
             }
 
-            if (!targetOrder) {
-                setOrderNumberPreview(`Pedido #${orderNum} não encontrado`, 'Não encontrado', true);
-                showToast(`⚠️ Pedido #${orderNum} não encontrado.`);
+            if (!foundClient) {
+                setPhoneOwnerPreview('Nenhum pedido encontrado para este telefone', 'Não encontrado', true);
+                showToast("⚠️ Nenhum pedido encontrado com esse telefone.");
                 return;
             }
 
-            const clientName = targetOrder.clienteNome || 'Cliente';
-            const cleanPhone = normalizePhone(targetOrder.clienteTelefone);
-            if (cleanPhone) {
-                activeFilterPhone = cleanPhone;
-                updateActiveOrdersBadge();
-            }
+            activeFilterPhone = cleanPhone;
+            updateActiveOrdersBadge();
+            setPhoneOwnerPreview(foundClient.name, 'Abrindo pedidos...', false);
 
-            setOrderNumberPreview(`Pedido #${orderNum} — ${clientName}`, 'Entrando...', false);
-
-            const targetTab = ['andamento', 'finalizado', 'cancelado'].includes(targetOrder.status)
-                ? targetOrder.status
-                : 'andamento';
-
-            document.getElementById('my-orders-modal-title').textContent = 'Meus pedidos';
+            const hasAndamento = foundClient.orders.some(o => o.status === 'andamento');
+            const targetTab = hasAndamento ? 'andamento' : 'finalizado';
             switchOrdersTab(targetTab);
         }
 
         function openMyOrdersModal(initialTab = 'andamento') {
-            currentOrdersTab = initialTab;
+            currentOrdersTab = initialTab === 'finalizado' ? 'finalizado' : 'andamento';
             document.getElementById('my-orders-modal-title').textContent = 'Meus pedidos';
+
+            const phoneInput = document.getElementById('orders-lookup-phone');
+            const activePhone = getActiveClientPhone();
+            if (phoneInput && activePhone && !phoneInput.value.trim()) {
+                phoneInput.value = activePhone;
+                handlePhoneLookupInput();
+            }
+
             document.getElementById('my-orders-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
-            switchOrdersTab(initialTab);
+            switchOrdersTab(currentOrdersTab);
             startCancelCountdownTimer();
         }
 
@@ -955,23 +944,19 @@
         }
 
         function switchOrdersTab(tab) {
-            currentOrdersTab = tab;
+            currentOrdersTab = tab === 'finalizado' ? 'finalizado' : 'andamento';
             document.getElementById('my-orders-modal-title').textContent = 'Meus pedidos';
 
             const tabAndamento = document.getElementById('orders-tab-andamento');
             const tabFinalizado = document.getElementById('orders-tab-finalizado');
-            const tabCancelado = document.getElementById('orders-tab-cancelado');
 
             tabAndamento.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
             tabFinalizado.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
-            tabCancelado.className = "flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors";
 
-            if (tab === 'andamento') {
+            if (currentOrdersTab === 'andamento') {
                 tabAndamento.className = "flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors";
-            } else if (tab === 'finalizado') {
-                tabFinalizado.className = "flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors";
             } else {
-                tabCancelado.className = "flex-1 py-3.5 text-red-600 border-b-2 border-red-600 transition-colors";
+                tabFinalizado.className = "flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors";
             }
 
             renderClientOrdersList();
@@ -981,29 +966,29 @@
             const listEl = document.getElementById('my-orders-list');
             listEl.innerHTML = '';
 
-            if (!clientOrdersCache.length) {
-                let vazioTexto = 'Nenhum pedido em andamento.';
-                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado.';
-                if (currentOrdersTab === 'cancelado') vazioTexto = 'Nenhum pedido cancelado.';
+            const visibleOrders = clientOrdersCache.filter(o => o.status === currentOrdersTab);
+
+            if (!visibleOrders.length) {
+                const vazioTexto = currentOrdersTab === 'finalizado'
+                    ? 'Nenhum pedido finalizado.'
+                    : 'Nenhum pedido em andamento.';
                 listEl.innerHTML = `<p class="text-center text-gray-500 py-10 text-sm font-medium">${vazioTexto}</p>`;
                 return;
             }
 
-            clientOrdersCache.forEach(order => {
+            visibleOrders.forEach(order => {
                 const itensHtml = (order.itens || []).map(item => {
                     const qtd = item.quantity || item.qtd || 1;
                     const nome = item.name || item.nome || 'Item';
                     const detalhes = Array.isArray(item.customDetails) && item.customDetails.length
                         ? `<div class="text-xs text-gray-500 pl-3">${item.customDetails.join(' • ')}</div>`
                         : '';
-                    return `<div><span class="font-medium text-gray-800">${qtd}x ${nome}</span>${detalhes}</div>`;
+                    return `<div><span class="font-medium text-gray-800">${qtd}x ${escapeHtml(nome)}</span>${detalhes}</div>`;
                 }).join('');
 
                 let statusBadge = `<span class="bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-md">Em andamento</span>`;
                 if (order.status === 'finalizado') {
                     statusBadge = `<span class="bg-zinc-600 text-white text-xs font-bold px-3 py-1 rounded-md">Finalizado</span>`;
-                } else if (order.status === 'cancelado') {
-                    statusBadge = `<span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-md">Cancelado</span>`;
                 }
 
                 let actionButtonsHtml = '';
@@ -1022,7 +1007,7 @@
                             </div>
                         `;
                     }
-                } else if (order.status === 'finalizado' || order.status === 'cancelado') {
+                } else if (order.status === 'finalizado') {
                     actionButtonsHtml = `<button type="button" onclick="repeatOrderFromHistory('${order.id}')" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-display font-bold text-sm py-3 rounded-xl transition-all mt-3">Repetir pedido</button>`;
                 }
 
@@ -1064,7 +1049,7 @@
             if (!phone) {
                 listEl.innerHTML = `
                     <div class="text-center py-10 text-gray-500 text-sm">
-                        <p>Digite o número do pedido acima e clique em <strong>Avançar</strong> para ver seus pedidos.</p>
+                        <p>Digite seu telefone acima e clique em <strong>Avançar</strong> para ver seus pedidos.</p>
                     </div>
                 `;
                 return;
@@ -1077,7 +1062,12 @@
                 .where("status", "==", currentOrdersTab)
                 .onSnapshot((snapshot) => {
                     const pedidos = [];
-                    snapshot.forEach(docSnap => pedidos.push({ id: docSnap.id, ...docSnap.data() }));
+                    snapshot.forEach(docSnap => {
+                        const data = { id: docSnap.id, ...docSnap.data() };
+                        if (data.status !== 'cancelado') {
+                            pedidos.push(data);
+                        }
+                    });
                     pedidos.sort((a, b) => (b.numero || 0) - (a.numero || 0));
                     clientOrdersCache = pedidos;
                     renderClientOrdersCards();
@@ -2355,9 +2345,9 @@
             localStorage.setItem('dalva_client_data', JSON.stringify({ name, phone: cleanPhone, neighborhood, address, reference, lastCart: cart }));
             activeFilterPhone = cleanPhone;
 
-            const orderNumInput = document.getElementById('orders-lookup-number');
-            if (orderNumInput) orderNumInput.value = '';
-            setOrderNumberPreview('');
+            const phoneInput = document.getElementById('orders-lookup-phone');
+            if (phoneInput) phoneInput.value = cleanPhone;
+            setPhoneOwnerPreview(name, 'Ativo', false);
 
             let orderNumber = null;
             const agora = new Date();
