@@ -552,6 +552,7 @@
 
         const CONFIG = {
             storeName: "Dalva Lanches",
+            storeWhatsApp: "5513988259520",
             cancelWindowMs: 2 * 60 * 1000
         };
 
@@ -602,7 +603,6 @@
             const b = String(phoneB || '').replace(/\D/g, '');
             if (!a || !b) return false;
             if (a === b) return true;
-            // Compara os últimos 8 dígitos para evitar divergência de 9º dígito ou formatação
             if (a.length >= 8 && b.length >= 8 && a.slice(-8) === b.slice(-8)) {
                 const dddA = a.length >= 10 ? a.slice(-10, -8) : '';
                 const dddB = b.length >= 10 ? b.slice(-10, -8) : '';
@@ -617,6 +617,14 @@
             if (d.length <= 2) return `(${d}`;
             if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
             return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        }
+
+        function buildWhatsAppTrackUrl(order) {
+            const cleanStorePhone = String(CONFIG.storeWhatsApp || "").replace(/\D/g, "");
+            const msg = encodeURIComponent(
+                `Olá ${CONFIG.storeName}! Gostaria de acompanhar meu pedido #${order.numero || "-"} (${order.clienteNome || "Cliente"} - ${formatPhoneDisplay(order.clienteTelefone || "")}).`
+            );
+            return `https://wa.me/${cleanStorePhone}?text=${msg}`;
         }
 
         function handleCustomerPhoneInput(inputEl) {
@@ -1280,24 +1288,42 @@
                     statusBadge = `<span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-md">Cancelado</span>`;
                 }
 
+                const waUrl = buildWhatsAppTrackUrl(order);
+                const whatsAppBtnHtml = `
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-display font-bold text-sm py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Acompanhar pelo WhatsApp</span>
+                    </a>
+                `;
+
                 let actionButtonsHtml = '';
                 if (order.status === 'andamento') {
                     const remainingMs = getRemainingCancelMs(order);
-                    if (remainingMs > 0) {
-                        actionButtonsHtml = `
-                            <div class="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
-                                <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 font-medium">
-                                    ⏱️ Tempo para cancelar: <strong>${formatRemainingTime(remainingMs)}</strong> (até 2 min após o pedido)
-                                </p>
-                                <button type="button" onclick="clientCancelOrder('${order.id}', ${order.numero || 0})" class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-display font-bold text-sm py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-ban"></i>
-                                    <span>Cancelar pedido</span>
-                                </button>
-                            </div>
-                        `;
-                    }
+                    const cancelBlock = remainingMs > 0
+                        ? `
+                            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 font-medium">
+                                ⏱️ Tempo para cancelar: <strong>${formatRemainingTime(remainingMs)}</strong> (até 2 min após o pedido)
+                            </p>
+                            <button type="button" onclick="clientCancelOrder('${order.id}', ${order.numero || 0})" class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-display font-bold text-sm py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-ban"></i>
+                                <span>Cancelar pedido</span>
+                            </button>
+                        `
+                        : '';
+
+                    actionButtonsHtml = `
+                        <div class="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
+                            ${whatsAppBtnHtml}
+                            ${cancelBlock}
+                        </div>
+                    `;
                 } else if (order.status === 'finalizado') {
-                    actionButtonsHtml = `<button type="button" onclick="repeatOrderFromHistory('${order.id}')" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-display font-bold text-sm py-3 rounded-xl transition-all mt-3">Repetir pedido</button>`;
+                    actionButtonsHtml = `
+                        <div class="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
+                            ${whatsAppBtnHtml}
+                            <button type="button" onclick="repeatOrderFromHistory('${order.id}')" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-display font-bold text-sm py-3 rounded-xl transition-all">Repetir pedido</button>
+                        </div>
+                    `;
                 }
 
                 const card = document.createElement('div');
