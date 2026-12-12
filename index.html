@@ -329,13 +329,13 @@
 
             <div class="bg-white flex border-b border-gray-200 text-xs sm:text-sm font-display font-bold">
                 <button type="button" id="orders-tab-andamento" onclick="switchOrdersTab('andamento')" class="flex-1 py-3.5 text-sky-700 border-b-2 border-sky-700 transition-colors">
-                    Em andamento
+                    Em andamento (0)
                 </button>
                 <button type="button" id="orders-tab-finalizado" onclick="switchOrdersTab('finalizado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
-                    Finalizados
+                    Finalizados (0)
                 </button>
                 <button type="button" id="orders-tab-cancelado" onclick="switchOrdersTab('cancelado')" class="flex-1 py-3.5 text-gray-500 border-b-2 border-transparent transition-colors">
-                    Cancelados
+                    Cancelados (0)
                 </button>
             </div>
 
@@ -587,7 +587,8 @@
             storeName: "Dalva Lanches",
             storeWhatsApp: "5513988259520",
             cancelWindowMs: 2 * 60 * 1000,
-            lastOrdersPhoneKey: "dalva_last_orders_phone"
+            lastOrdersPhoneKey: "dalva_last_orders_phone",
+            myOrderIdsKey: "dalva_my_order_ids"
         };
 
         let pendingOrderDraft = null;
@@ -620,6 +621,47 @@
         let clientAlertQueue = [];
         let currentDisplayedClientAlert = null;
         let pendingBackgroundNotifications = [];
+
+        function normalizeOrderStatus(order) {
+            const raw = String(order?.status || '').toLowerCase().trim();
+            if (raw === 'finalizado' || raw === 'finalizada' || raw === 'entregue' || raw === 'concluido' || raw === 'concluído') {
+                return 'finalizado';
+            }
+            if (raw === 'cancelado' || raw === 'cancelada') {
+                return 'cancelado';
+            }
+            return 'andamento';
+        }
+
+        function saveMyOrderId(orderId) {
+            if (!orderId) return;
+            try {
+                const raw = localStorage.getItem(CONFIG.myOrderIdsKey);
+                const list = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(list)) return;
+                if (!list.includes(String(orderId))) {
+                    list.unshift(String(orderId));
+                    localStorage.setItem(CONFIG.myOrderIdsKey, JSON.stringify(list.slice(0, 60)));
+                }
+            } catch (e) {}
+        }
+
+        function getSavedMyOrderIds() {
+            try {
+                const raw = localStorage.getItem(CONFIG.myOrderIdsKey);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list.map(String) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function orderMatchesClient(order, phone, savedIds = []) {
+            if (!order) return false;
+            if (order.id && savedIds.includes(String(order.id))) return true;
+            if (phone && phonesMatch(order.clienteTelefone, phone)) return true;
+            return false;
+        }
 
         function slugifyName(name) {
             return String(name || 'cliente')
@@ -842,16 +884,18 @@
                 unsubscribeClientWatcher();
                 unsubscribeClientWatcher = null;
             }
-            if (!clientConfirmedLookup || !activeSessionPhone) return;
+            const savedIds = getSavedMyOrderIds();
+            if (!clientConfirmedLookup && savedIds.length === 0) return;
 
             clientWatcherInitialized = false;
             unsubscribeClientWatcher = db.collection("pedidos")
                 .onSnapshot((snapshot) => {
+                    const currentSavedIds = getSavedMyOrderIds();
                     const matchingDocs = [];
                     snapshot.forEach(docSnap => {
-                        const d = docSnap.data();
-                        if (phonesMatch(d.clienteTelefone, activeSessionPhone)) {
-                            matchingDocs.push({ id: docSnap.id, data: d });
+                        const d = { id: docSnap.id, ...(docSnap.data() || {}) };
+                        if (orderMatchesClient(d, activeSessionPhone, currentSavedIds)) {
+                            matchingDocs.push({ id: docSnap.id, data: { ...d, status: normalizeOrderStatus(d) } });
                         }
                     });
 
@@ -877,8 +921,9 @@
                     snapshot.docChanges().forEach((change) => {
                         if (change.type !== 'added' && change.type !== 'modified') return;
                         const orderId = change.doc.id;
-                        const d = change.doc.data();
-                        if (!phonesMatch(d.clienteTelefone, activeSessionPhone)) return;
+                        const rawD = change.doc.data() || {};
+                        const d = { ...rawD, id: orderId, status: normalizeOrderStatus(rawD) };
+                        if (!orderMatchesClient(d, activeSessionPhone, currentSavedIds)) return;
                         const num = d.numero || '-';
 
                         if (d.status === 'cancelado' && d.canceladoPor === 'admin') {
@@ -1016,20 +1061,26 @@
 
             adminWatcherInitialized = false;
             unsubscribeAdminCancelWatcher = db.collection("pedidos")
-                .where("status", "==", "cancelado")
                 .onSnapshot((snapshot) => {
                     if (!isAdminOpen()) return;
 
                     if (!adminWatcherInitialized) {
-                        snapshot.forEach(docSnap => knownCancelledIds.add(docSnap.id));
+                        snapshot.forEach(docSnap => {
+                            if (normalizeOrderStatus(docSnap.data()) === 'cancelado') {
+                                knownCancelledIds.add(docSnap.id);
+                            }
+                        });
                         adminWatcherInitialized = true;
                         return;
                     }
 
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added' || change.type === 'modified') {
-                            const orderData = { id: change.doc.id, ...change.doc.data() };
-                            enqueueCancelAlert(orderData);
+                            const raw = change.doc.data() || {};
+                            if (normalizeOrderStatus(raw) === 'cancelado') {
+                                const orderData = { id: change.doc.id, ...raw, status: 'cancelado' };
+                                enqueueCancelAlert(orderData);
+                            }
                         }
                     });
                 }, (err) => {
@@ -1083,6 +1134,7 @@
 
         function updateActiveOrdersBadge() {
             const phone = getConfirmedSessionPhone() || loadLastOrdersPhone();
+            const savedIds = getSavedMyOrderIds();
             const badge = document.getElementById('header-active-orders-badge');
             if (!badge) return;
 
@@ -1091,18 +1143,20 @@
                 unsubscribeActiveBadge = null;
             }
 
-            if (!phone) {
+            if (!phone && savedIds.length === 0) {
                 badge.classList.add('hidden');
                 return;
             }
 
             unsubscribeActiveBadge = db.collection("pedidos")
-                .where("status", "==", "andamento")
                 .onSnapshot((snapshot) => {
+                    const currentSavedIds = getSavedMyOrderIds();
                     let count = 0;
                     snapshot.forEach(docSnap => {
-                        const d = docSnap.data();
-                        if (phonesMatch(d.clienteTelefone, phone)) count += 1;
+                        const d = { id: docSnap.id, ...(docSnap.data() || {}) };
+                        if (normalizeOrderStatus(d) === 'andamento' && orderMatchesClient(d, phone, currentSavedIds)) {
+                            count += 1;
+                        }
                     });
                     if (count > 0) {
                         badge.textContent = count;
@@ -1117,7 +1171,7 @@
             stopCancelCountdownTimer();
             cancelCountdownInterval = setInterval(() => {
                 const modalHidden = document.getElementById('my-orders-modal')?.classList.contains('hidden');
-                if (!modalHidden && clientConfirmedLookup && currentOrdersTab === 'andamento' && clientAllOrdersCache.length > 0) {
+                if (!modalHidden && currentOrdersTab === 'andamento' && clientAllOrdersCache.length > 0) {
                     renderClientOrdersCards();
                 }
             }, 1000);
@@ -1146,14 +1200,16 @@
 
         async function findClientByPhone(cleanPhone) {
             const target = normalizePhone(cleanPhone);
-            if (target.length !== 11) return null;
+            const savedIds = getSavedMyOrderIds();
+            if (target.length !== 11 && savedIds.length === 0) return null;
 
             const snap = await db.collection("pedidos").get();
 
             const allOrders = [];
             snap.forEach(docSnap => {
-                const data = { id: docSnap.id, ...docSnap.data() };
-                if (phonesMatch(data.clienteTelefone, target)) {
+                const raw = docSnap.data() || {};
+                const data = { id: docSnap.id, ...raw, status: normalizeOrderStatus(raw) };
+                if (orderMatchesClient(data, target, savedIds)) {
                     allOrders.push(data);
                 }
             });
@@ -1194,7 +1250,10 @@
 
             if (!cleanPhone) {
                 setLookupNameField('', 'Digite o número', false);
-                if (listEl) {
+                if (getSavedMyOrderIds().length > 0) {
+                    renderClientOrdersList();
+                    startClientOrderWatcher();
+                } else if (listEl) {
                     listEl.innerHTML = `
                         <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
                     `;
@@ -1277,9 +1336,9 @@
 
             setLookupNameField(foundClient.name, `${foundClient.orders.length} pedido(s)`, false);
 
-            const hasAndamento = foundClient.orders.some(o => o.status === 'andamento');
-            const hasFinalizado = foundClient.orders.some(o => o.status === 'finalizado');
-            const hasCancelado = foundClient.orders.some(o => o.status === 'cancelado');
+            const hasAndamento = foundClient.orders.some(o => normalizeOrderStatus(o) === 'andamento');
+            const hasFinalizado = foundClient.orders.some(o => normalizeOrderStatus(o) === 'finalizado');
+            const hasCancelado = foundClient.orders.some(o => normalizeOrderStatus(o) === 'cancelado');
 
             if (currentOrdersTab === 'cancelado' && hasCancelado) {
                 switchOrdersTab('cancelado');
@@ -1319,7 +1378,7 @@
             document.body.style.overflow = 'hidden';
             updateOrdersTabHighlight();
 
-            if (clientConfirmedLookup && activeSessionPhone.length === 11) {
+            if ((clientConfirmedLookup && activeSessionPhone.length === 11) || getSavedMyOrderIds().length > 0) {
                 renderClientOrdersList();
                 startClientOrderWatcher();
                 updateActiveOrdersBadge();
@@ -1362,6 +1421,20 @@
             }
         }
 
+        function updateOrdersTabCounts(allOrders) {
+            const andamentoCount = allOrders.filter(o => normalizeOrderStatus(o) === 'andamento').length;
+            const finalizadoCount = allOrders.filter(o => normalizeOrderStatus(o) === 'finalizado').length;
+            const canceladoCount = allOrders.filter(o => normalizeOrderStatus(o) === 'cancelado').length;
+
+            const tAnd = document.getElementById('orders-tab-andamento');
+            const tFin = document.getElementById('orders-tab-finalizado');
+            const tCan = document.getElementById('orders-tab-cancelado');
+
+            if (tAnd) tAnd.textContent = `Em andamento (${andamentoCount})`;
+            if (tFin) tFin.textContent = `Finalizados (${finalizadoCount})`;
+            if (tCan) tCan.textContent = `Cancelados (${canceladoCount})`;
+        }
+
         function switchOrdersTab(tab) {
             currentOrdersTab = ['andamento', 'finalizado', 'cancelado'].includes(tab) ? tab : 'andamento';
             const titleEl = document.getElementById('my-orders-modal-title');
@@ -1369,7 +1442,7 @@
             updateOrdersTabHighlight();
 
             const listEl = document.getElementById('my-orders-list');
-            if (!clientConfirmedLookup || !activeSessionPhone) {
+            if (!clientConfirmedLookup && getSavedMyOrderIds().length === 0) {
                 if (listEl) {
                     listEl.innerHTML = `
                         <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
@@ -1386,11 +1459,12 @@
         }
 
         function getClientStageBanner(order) {
-            if (order.status === 'cancelado') {
+            const status = normalizeOrderStatus(order);
+            if (status === 'cancelado') {
                 const quem = order.canceladoPor === 'admin' ? 'pelo administrador' : 'por você';
                 return `<div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-3 py-2 text-xs font-bold">🛑 Pedido cancelado ${quem}.</div>`;
             }
-            if (order.status === 'finalizado') {
+            if (status === 'finalizado') {
                 const destino = order.tipoPedido === 'retirada' ? 'Retirado' : 'Entregue';
                 return `<div class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Etapa: Preparo → ${destino} → Finalizado</div>`;
             }
@@ -1408,11 +1482,18 @@
             if (!listEl) return;
             listEl.innerHTML = '';
 
-            const visibleOrders = (clientAllOrdersCache || []).filter(o => o.status === currentOrdersTab);
+            const normalizedList = (clientAllOrdersCache || []).map(o => ({
+                ...o,
+                status: normalizeOrderStatus(o)
+            }));
+
+            updateOrdersTabCounts(normalizedList);
+
+            const visibleOrders = normalizedList.filter(o => o.status === currentOrdersTab);
 
             if (!visibleOrders.length) {
                 let vazioTexto = 'Nenhum pedido em andamento para este número.';
-                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado para este número.';
+                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado encontrado para este número.';
                 if (currentOrdersTab === 'cancelado') vazioTexto = 'Nenhum pedido cancelado para este número.';
                 listEl.innerHTML = `<p class="text-center text-gray-500 py-10 text-sm font-medium">${vazioTexto}</p>`;
                 return;
@@ -1430,7 +1511,7 @@
 
                 let statusBadge = `<span class="bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-md">Em andamento</span>`;
                 if (order.status === 'finalizado') {
-                    statusBadge = `<span class="bg-zinc-600 text-white text-xs font-bold px-3 py-1 rounded-md">Finalizado</span>`;
+                    statusBadge = `<span class="bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-md">Finalizado</span>`;
                 } else if (order.status === 'cancelado') {
                     statusBadge = `<span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-md">Cancelado</span>`;
                 }
@@ -1508,14 +1589,16 @@
             const listEl = document.getElementById('my-orders-list');
             if (!listEl) return;
             const phone = getConfirmedSessionPhone();
+            const savedIds = getSavedMyOrderIds();
 
             if (unsubscribeClientOrders) {
                 unsubscribeClientOrders();
                 unsubscribeClientOrders = null;
             }
 
-            if (!phone) {
+            if (!phone && savedIds.length === 0) {
                 clientAllOrdersCache = [];
+                updateOrdersTabCounts([]);
                 listEl.innerHTML = `
                     <div class="text-center py-10 text-gray-500 text-sm">
                         <p>Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
@@ -1528,10 +1611,16 @@
 
             unsubscribeClientOrders = db.collection("pedidos")
                 .onSnapshot((snapshot) => {
+                    const currentSavedIds = getSavedMyOrderIds();
                     const pedidos = [];
                     snapshot.forEach(docSnap => {
-                        const data = { id: docSnap.id, ...docSnap.data() };
-                        if (phonesMatch(data.clienteTelefone, phone)) {
+                        const rawData = docSnap.data() || {};
+                        const data = {
+                            id: docSnap.id,
+                            ...rawData,
+                            status: normalizeOrderStatus(rawData)
+                        };
+                        if (orderMatchesClient(data, phone, currentSavedIds)) {
                             pedidos.push(data);
                         }
                     });
@@ -1555,14 +1644,14 @@
 
         async function clientCancelOrder(orderId, numero) {
             try {
-                const docRef = db.collection("pedidos").doc(orderId);
+                const docRef = db.collection("pedidos").doc(String(orderId));
                 const snap = await docRef.get();
                 if (!snap.exists) {
                     showToast("⚠️ Pedido não encontrado.");
                     return;
                 }
-                const order = snap.data();
-                if (order.status !== "andamento") {
+                const order = snap.data() || {};
+                if (normalizeOrderStatus(order) !== "andamento") {
                     showToast("⚠️ Este pedido não está mais em andamento.");
                     return;
                 }
@@ -1573,13 +1662,18 @@
                     return;
                 }
 
-                await docRef.update({
+                const payload = {
                     status: "cancelado",
                     canceladoPor: "cliente",
                     canceladoEm: new Date().toISOString()
-                });
+                };
+                await docRef.set(payload, { merge: true });
+                clientAllOrdersCache = clientAllOrdersCache.map(o =>
+                    String(o.id) === String(orderId) ? { ...o, ...payload } : o
+                );
                 currentOrdersTab = 'cancelado';
                 updateOrdersTabHighlight();
+                renderClientOrdersCards();
                 showToast(`🛑 Pedido #${numero} cancelado! Veja na aba Cancelados.`);
             } catch (err) {
                 console.error("Erro ao cancelar pedido:", err);
@@ -1589,9 +1683,9 @@
 
         async function repeatOrderFromHistory(orderId) {
             try {
-                const docSnap = await db.collection("pedidos").doc(orderId).get();
+                const docSnap = await db.collection("pedidos").doc(String(orderId)).get();
                 if (!docSnap.exists) return;
-                const order = docSnap.data();
+                const order = docSnap.data() || {};
                 if (Array.isArray(order.itens) && order.itens.length > 0) {
                     cart = order.itens.map((item, idx) => ({
                         ...item,
@@ -1638,7 +1732,7 @@
         function buildAdminOrderActionButtons(order) {
             const id = order.id;
             const num = order.numero || 0;
-            const isAndamento = order.status === 'andamento';
+            const isAndamento = normalizeOrderStatus(order) === 'andamento';
 
             const printBtn = `
                 <button type="button" onclick="printAdminOrder('${id}')" title="Imprimir Comanda" class="bg-brand-yellow hover:bg-yellow-300 text-gray-900 text-xs font-display font-bold px-3 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
@@ -1705,26 +1799,29 @@
             list.innerHTML = `<p class="text-xs text-zinc-400 bg-zinc-950/50 p-4 rounded-xl border border-zinc-800">Carregando pedidos...</p>`;
 
             unsubscribeAdminOrders = db.collection("pedidos")
-                .where("status", "==", currentAdminOrdersSubtab)
                 .onSnapshot((snapshot) => {
                     if (!isAdminOpen()) return;
                     list.innerHTML = '';
                     adminOrdersCache = {};
 
-                    if (snapshot.empty) {
+                    const orders = [];
+                    snapshot.forEach(docSnap => {
+                        const raw = docSnap.data() || {};
+                        const normalizedStatus = normalizeOrderStatus(raw);
+                        const data = { id: docSnap.id, ...raw, status: normalizedStatus };
+                        adminOrdersCache[docSnap.id] = data;
+                        if (normalizedStatus === currentAdminOrdersSubtab) {
+                            orders.push(data);
+                        }
+                    });
+
+                    if (orders.length === 0) {
                         let msgVazio = 'Nenhum pedido em andamento no momento.';
                         if (currentAdminOrdersSubtab === 'finalizado') msgVazio = 'Nenhum pedido finalizado no histórico.';
                         if (currentAdminOrdersSubtab === 'cancelado') msgVazio = 'Nenhum pedido cancelado no histórico.';
                         list.innerHTML = `<p class="text-xs text-zinc-400 bg-zinc-950/50 p-4 rounded-xl border border-zinc-800">${msgVazio}</p>`;
                         return;
                     }
-
-                    const orders = [];
-                    snapshot.forEach(docSnap => {
-                        const data = { id: docSnap.id, ...docSnap.data() };
-                        adminOrdersCache[docSnap.id] = data;
-                        orders.push(data);
-                    });
 
                     if (currentAdminOrdersSubtab === 'andamento') {
                         orders.sort((a, b) => (a.numero || 0) - (b.numero || 0));
@@ -1775,16 +1872,19 @@
                         `;
                         list.appendChild(row);
                     });
+                }, (err) => {
+                    console.error("Erro ao carregar pedidos no admin:", err);
+                    list.innerHTML = `<p class="text-xs text-red-400 bg-zinc-950/50 p-4 rounded-xl border border-red-800">Erro ao carregar pedidos. Verifique as regras do Firestore.</p>`;
                 });
         }
 
         async function markOutForDelivery(orderId, numero) {
             if (!isAdminOpen()) return;
             try {
-                await db.collection("pedidos").doc(orderId).update({
+                await db.collection("pedidos").doc(String(orderId)).set({
                     etapaEntrega: "saiu_para_entrega",
                     saiuParaEntregaEm: new Date().toISOString()
-                });
+                }, { merge: true });
                 showToast(`🛵 Pedido #${numero} marcado como Saiu para entrega!`);
             } catch (error) {
                 console.error("Erro ao atualizar saída para entrega:", error);
@@ -1795,10 +1895,10 @@
         async function markReadyForPickup(orderId, numero) {
             if (!isAdminOpen()) return;
             try {
-                await db.collection("pedidos").doc(orderId).update({
+                await db.collection("pedidos").doc(String(orderId)).set({
                     etapaRetirada: "pronto",
                     prontoParaRetiradaEm: new Date().toISOString()
-                });
+                }, { merge: true });
                 showToast(`🛍️ Pedido #${numero} marcado como Pronto para retirada!`);
             } catch (error) {
                 console.error("Erro ao atualizar pronto para retirada:", error);
@@ -1811,11 +1911,16 @@
             const confirmar = confirm(`Deseja realmente cancelar o Pedido #${numero}?`);
             if (!confirmar) return;
             try {
-                await db.collection("pedidos").doc(orderId).update({
+                const payload = {
                     status: "cancelado",
                     canceladoPor: "admin",
                     canceladoEm: new Date().toISOString()
-                });
+                };
+                await db.collection("pedidos").doc(String(orderId)).set(payload, { merge: true });
+                if (adminOrdersCache[orderId]) {
+                    adminOrdersCache[orderId] = { ...adminOrdersCache[orderId], ...payload };
+                }
+                renderAdminOrders();
                 showToast(`🛑 Pedido #${numero} cancelado pelo painel!`);
             } catch (error) {
                 console.error("Erro ao cancelar pedido no admin:", error);
@@ -2011,8 +2116,9 @@
 
         async function finalizeOrder(orderId, numero) {
             try {
-                const snap = await db.collection("pedidos").doc(orderId).get();
-                const current = snap.exists ? snap.data() : {};
+                const docRef = db.collection("pedidos").doc(String(orderId));
+                const snap = await docRef.get();
+                const current = snap.exists ? (snap.data() || {}) : {};
                 const updatePayload = {
                     status: "finalizado",
                     finalizadoEm: new Date().toISOString()
@@ -2020,9 +2126,24 @@
                 if (current.tipoPedido === 'entrega') {
                     updatePayload.etapaEntrega = "entregue";
                 }
-                await db.collection("pedidos").doc(orderId).update(updatePayload);
-                showToast(`✅ Pedido #${numero} marcado como Finalizado!`);
+                await docRef.set(updatePayload, { merge: true });
+
+                if (adminOrdersCache[orderId]) {
+                    adminOrdersCache[orderId] = { ...adminOrdersCache[orderId], ...updatePayload };
+                }
+                clientAllOrdersCache = clientAllOrdersCache.map(o =>
+                    String(o.id) === String(orderId) ? { ...o, ...updatePayload } : o
+                );
+
+                showToast(`✅ Pedido #${numero || orderId} marcado como Finalizado!`);
+                if (isAdminOpen()) {
+                    renderAdminOrders();
+                }
+                if (!document.getElementById('my-orders-modal')?.classList.contains('hidden')) {
+                    renderClientOrdersCards();
+                }
             } catch (error) {
+                console.error("Erro ao finalizar pedido no Firebase:", error);
                 showToast("⚠️ Erro ao finalizar pedido no Firebase!");
             }
         }
@@ -3069,6 +3190,7 @@
                     endereco: draft.address,
                     referencia: draft.reference
                 });
+                saveMyOrderId(docId);
                 updateActiveOrdersBadge();
                 startClientOrderWatcher();
             } catch (err) {
@@ -3116,6 +3238,8 @@
             if (savedPhone.length === 11) {
                 activeSessionPhone = savedPhone;
                 clientConfirmedLookup = true;
+            }
+            if (savedPhone.length === 11 || getSavedMyOrderIds().length > 0) {
                 updateActiveOrdersBadge();
                 startClientOrderWatcher();
             }
