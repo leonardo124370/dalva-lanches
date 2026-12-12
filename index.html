@@ -354,7 +354,7 @@
             </div>
 
             <div id="my-orders-list" class="p-4 overflow-y-auto flex-1 space-y-4">
-                <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone para puxar o nome e clique em <strong>Avançar</strong> para ver os pedidos.</p>
+                <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
             </div>
         </div>
     </div>
@@ -528,7 +528,6 @@
         </div>
     </div>
 
-    <!-- ABA / MODAL DE CONFERÊNCIA ANTES DO ENVIO FINAL -->
     <div id="order-confirm-modal" class="fixed inset-0 z-[65] hidden">
         <div onclick="closeOrderConfirmationModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"></div>
         <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white border-t sm:border border-orange-200 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -620,6 +619,15 @@
         let clientAlertQueue = [];
         let currentDisplayedClientAlert = null;
         let pendingBackgroundNotifications = [];
+
+        function slugifyName(name) {
+            return String(name || 'cliente')
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "") || "cliente";
+        }
 
         function isAdminOpen() {
             const panel = document.getElementById('admin-panel');
@@ -1140,9 +1148,6 @@
                     unsubscribeClientOrders = null;
                 }
                 clientAllOrdersCache = [];
-                document.getElementById('my-orders-list').innerHTML = `
-                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone para puxar o nome e clique em <strong>Avançar</strong> para ver os pedidos.</p>
-                `;
             }
 
             matchedClientByPhone = null;
@@ -1154,15 +1159,27 @@
 
             if (!cleanPhone) {
                 setLookupNameField('', 'Digite o número', false);
+                document.getElementById('my-orders-list').innerHTML = `
+                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
+                `;
                 return;
             }
 
             if (cleanPhone.length < 11) {
                 setLookupNameField('', `${cleanPhone.length}/11 dígitos`, false);
+                document.getElementById('my-orders-list').innerHTML = `
+                    <p class="text-center text-gray-500 py-10 text-sm">Complete os 11 dígitos do celular para puxar os pedidos.</p>
+                `;
                 return;
             }
 
-            setLookupNameField('', 'Buscando nome...', false);
+            // Ao completar 11 dígitos, já ativa a busca e exibe os pedidos automaticamente
+            activeSessionPhone = cleanPhone;
+            clientConfirmedLookup = true;
+            updateActiveOrdersBadge();
+            startClientOrderWatcher();
+            renderClientOrdersList();
+            setLookupNameField('', 'Buscando pedidos...', false);
 
             lookupDebounceTimer = setTimeout(async () => {
                 try {
@@ -1172,18 +1189,18 @@
 
                     if (!result) {
                         matchedClientByPhone = null;
-                        setLookupNameField('', 'Não encontrado', true);
+                        setLookupNameField('', 'Nenhum pedido encontrado', true);
                         return;
                     }
 
                     matchedClientByPhone = result;
-                    setLookupNameField(result.name, 'Clique em Avançar', false);
+                    setLookupNameField(result.name, `${result.orders.length} pedido(s)`, false);
                 } catch (err) {
                     console.error("Erro ao buscar telefone:", err);
                     matchedClientByPhone = null;
                     setLookupNameField('', 'Erro na busca', true);
                 }
-            }, 200);
+            }, 150);
         }
 
         async function advanceToOrdersByPhone() {
@@ -1207,17 +1224,18 @@
                 }
             }
 
-            if (!foundClient) {
-                setLookupNameField('', 'Não encontrado', true);
-                showToast("⚠️ Nenhum pedido encontrado com esse número.");
-                return;
-            }
-
-            setLookupNameField(foundClient.name, `${foundClient.orders.length} pedido(s)`, false);
             activeSessionPhone = cleanPhone;
             clientConfirmedLookup = true;
             updateActiveOrdersBadge();
             startClientOrderWatcher();
+
+            if (!foundClient) {
+                setLookupNameField('', 'Nenhum pedido encontrado', true);
+                renderClientOrdersList();
+                return;
+            }
+
+            setLookupNameField(foundClient.name, `${foundClient.orders.length} pedido(s)`, false);
 
             const hasAndamento = foundClient.orders.some(o => o.status === 'andamento');
             const hasFinalizado = foundClient.orders.some(o => o.status === 'finalizado');
@@ -1257,7 +1275,7 @@
                 renderClientOrdersList();
             } else {
                 document.getElementById('my-orders-list').innerHTML = `
-                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone para puxar o nome e clique em <strong>Avançar</strong> para ver os pedidos.</p>
+                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
                 `;
             }
             startCancelCountdownTimer();
@@ -1298,7 +1316,7 @@
 
             if (!clientConfirmedLookup || !activeSessionPhone) {
                 document.getElementById('my-orders-list').innerHTML = `
-                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone para puxar o nome e clique em <strong>Avançar</strong> para ver os pedidos.</p>
+                    <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
                 `;
                 return;
             }
@@ -1440,7 +1458,7 @@
                 clientAllOrdersCache = [];
                 listEl.innerHTML = `
                     <div class="text-center py-10 text-gray-500 text-sm">
-                        <p>Digite seu telefone para puxar o nome e clique em <strong>Avançar</strong> para ver os pedidos.</p>
+                        <p>Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
                     </div>
                 `;
                 return;
@@ -1459,6 +1477,13 @@
                     });
                     pedidos.sort((a, b) => (b.numero || 0) - (a.numero || 0));
                     clientAllOrdersCache = pedidos;
+
+                    if (pedidos.length > 0) {
+                        const latestWithName = pedidos.find(o => o.clienteNome && String(o.clienteNome).trim());
+                        const nomeEncontrado = latestWithName ? String(latestWithName.clienteNome).trim() : 'Cliente';
+                        setLookupNameField(nomeEncontrado, `${pedidos.length} pedido(s)`, false);
+                    }
+
                     renderClientOrdersCards();
                 }, (err) => {
                     console.error("Erro ao carregar pedidos:", err);
@@ -2958,7 +2983,9 @@
 
             try {
                 orderNumber = await generateNextOrderNumber();
-                await db.collection("pedidos").add({
+                const docId = `${orderNumber || agoraMs}-${slugifyName(draft.name)}`;
+
+                await db.collection("pedidos").doc(docId).set({
                     numero: orderNumber,
                     clienteNome: draft.name,
                     clienteTelefone: draft.phone,
