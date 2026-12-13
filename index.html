@@ -339,22 +339,8 @@
                 </button>
             </div>
 
-            <div class="px-4 pt-3 bg-gray-50 space-y-2">
-                <div class="flex gap-2">
-                    <input type="tel" id="orders-lookup-phone" oninput="handlePhoneLookupInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();advanceToOrdersByPhone();}" placeholder="Seu celular com DDD (11 dígitos)" maxlength="15" class="flex-1 px-3.5 py-2.5 bg-white rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-brand-orange">
-                    <button type="button" id="orders-advance-btn" onclick="advanceToOrdersByPhone()" class="bg-brand-orange hover:bg-brand-orangeDark active:scale-[0.99] text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shrink-0 flex items-center gap-1.5 transition-all">
-                        <span>Buscar</span>
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                </div>
-                <div class="bg-white border border-gray-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
-                    <input type="text" id="orders-lookup-name" readonly placeholder="Nome puxado pelo telefone" class="flex-1 bg-transparent text-sm font-semibold text-gray-900 placeholder-gray-400 focus:outline-none">
-                    <span id="order-phone-lookup-status" class="text-xs text-gray-500 font-medium truncate">Digite o número</span>
-                </div>
-            </div>
-
             <div id="my-orders-list" class="p-4 overflow-y-auto flex-1 space-y-4">
-                <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
+                <p class="text-center text-gray-500 py-10 text-sm">Carregando seus pedidos...</p>
             </div>
         </div>
     </div>
@@ -587,8 +573,9 @@
             storeName: "Dalva Lanches",
             storeWhatsApp: "5513988259520",
             cancelWindowMs: 2 * 60 * 1000,
-            lastOrdersPhoneKey: "dalva_last_orders_phone",
-            myOrderIdsKey: "dalva_my_order_ids"
+            myOrderIdsKey: "dalva_my_order_ids",
+            cartStorageKey: "dalva_cart_items",
+            ordersCacheKey: "dalva_orders_cache"
         };
 
         let pendingOrderDraft = null;
@@ -605,11 +592,6 @@
         let adminOrdersCache = {};
         let clientAllOrdersCache = [];
         let cancelCountdownInterval = null;
-        let lookupDebounceTimer = null;
-        let matchedClientByPhone = null;
-
-        let activeSessionPhone = '';
-        let clientConfirmedLookup = false;
 
         let adminWatcherInitialized = false;
         const knownCancelledIds = new Set();
@@ -631,6 +613,64 @@
                 return 'cancelado';
             }
             return 'andamento';
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem(CONFIG.cartStorageKey, JSON.stringify(Array.isArray(cart) ? cart : []));
+            } catch (e) {}
+        }
+
+        function loadCartFromStorage() {
+            try {
+                const raw = localStorage.getItem(CONFIG.cartStorageKey);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(item => item && item.name && Number(item.quantity || 0) > 0).map((item, idx) => ({
+                    ...item,
+                    price: Number(item.price || 0),
+                    quantity: Number(item.quantity || 1),
+                    customDetails: Array.isArray(item.customDetails) ? item.customDetails : [],
+                    cartKey: item.cartKey || `${item.id || idx}-restored-${idx}`
+                }));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOrdersCache(orders) {
+            try {
+                if (Array.isArray(orders)) {
+                    localStorage.setItem(CONFIG.ordersCacheKey, JSON.stringify(orders.slice(0, 60)));
+                }
+            } catch (e) {}
+        }
+
+        function loadOrdersCache() {
+            try {
+                const raw = localStorage.getItem(CONFIG.ordersCacheKey);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.map(o => ({ ...o, status: normalizeOrderStatus(o) })) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function upsertOrderInLocalCache(orderObj) {
+            if (!orderObj || !orderObj.id) return;
+            const current = loadOrdersCache();
+            const normalized = { ...orderObj, status: normalizeOrderStatus(orderObj) };
+            const idx = current.findIndex(o => String(o.id) === String(normalized.id));
+            if (idx >= 0) {
+                current[idx] = { ...current[idx], ...normalized };
+            } else {
+                current.unshift(normalized);
+            }
+            current.sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
+            saveOrdersCache(current);
+            clientAllOrdersCache = current;
         }
 
         function saveMyOrderId(orderId) {
@@ -656,10 +696,22 @@
             }
         }
 
-        function orderMatchesClient(order, phone, savedIds = []) {
+        function getSavedCustomerPhone() {
+            try {
+                const savedClient = localStorage.getItem('dalva_client_data');
+                if (savedClient) {
+                    const parsed = JSON.parse(savedClient);
+                    const fromClient = normalizePhone(parsed?.phone || '');
+                    if (fromClient.length === 11) return fromClient;
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function orderMatchesClient(order, savedIds = [], savedPhone = '') {
             if (!order) return false;
             if (order.id && savedIds.includes(String(order.id))) return true;
-            if (phone && phonesMatch(order.clienteTelefone, phone)) return true;
+            if (savedPhone && phonesMatch(order.clienteTelefone, savedPhone)) return true;
             return false;
         }
 
@@ -711,34 +763,10 @@
             return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
         }
 
-        function saveLastOrdersPhone(phone) {
-            const clean = normalizePhone(phone);
-            if (clean.length === 11) {
-                try {
-                    localStorage.setItem(CONFIG.lastOrdersPhoneKey, clean);
-                } catch (e) {}
-            }
-        }
-
-        function loadLastOrdersPhone() {
-            try {
-                const direct = normalizePhone(localStorage.getItem(CONFIG.lastOrdersPhoneKey) || '');
-                if (direct.length === 11) return direct;
-
-                const savedClient = localStorage.getItem('dalva_client_data');
-                if (savedClient) {
-                    const parsed = JSON.parse(savedClient);
-                    const fromClient = normalizePhone(parsed?.phone || '');
-                    if (fromClient.length === 11) return fromClient;
-                }
-            } catch (e) {}
-            return '';
-        }
-
         function buildWhatsAppTrackUrl(order) {
             const cleanStorePhone = String(CONFIG.storeWhatsApp || "").replace(/\D/g, "");
             const msg = encodeURIComponent(
-                `Olá ${CONFIG.storeName}! Gostaria de acompanhar meu pedido #${order.numero || "-"} (${order.clienteNome || "Cliente"} - ${formatPhoneDisplay(order.clienteTelefone || "")}).`
+                `Olá ${CONFIG.storeName}! Gostaria de acompanhar meu pedido #${order.numero || "-"} (${order.clienteNome || "Cliente"}).`
             );
             return `https://wa.me/${cleanStorePhone}?text=${msg}`;
         }
@@ -885,16 +913,19 @@
                 unsubscribeClientWatcher = null;
             }
             const savedIds = getSavedMyOrderIds();
-            if (!clientConfirmedLookup && savedIds.length === 0) return;
+            const savedPhone = getSavedCustomerPhone();
+            if (savedIds.length === 0 && !savedPhone) return;
 
             clientWatcherInitialized = false;
             unsubscribeClientWatcher = db.collection("pedidos")
                 .onSnapshot((snapshot) => {
                     const currentSavedIds = getSavedMyOrderIds();
+                    const currentSavedPhone = getSavedCustomerPhone();
                     const matchingDocs = [];
                     snapshot.forEach(docSnap => {
                         const d = { id: docSnap.id, ...(docSnap.data() || {}) };
-                        if (orderMatchesClient(d, activeSessionPhone, currentSavedIds)) {
+                        if (orderMatchesClient(d, currentSavedIds, currentSavedPhone)) {
+                            saveMyOrderId(docSnap.id);
                             matchingDocs.push({ id: docSnap.id, data: { ...d, status: normalizeOrderStatus(d) } });
                         }
                     });
@@ -923,7 +954,9 @@
                         const orderId = change.doc.id;
                         const rawD = change.doc.data() || {};
                         const d = { ...rawD, id: orderId, status: normalizeOrderStatus(rawD) };
-                        if (!orderMatchesClient(d, activeSessionPhone, currentSavedIds)) return;
+                        if (!orderMatchesClient(d, currentSavedIds, currentSavedPhone)) return;
+                        saveMyOrderId(orderId);
+                        upsertOrderInLocalCache(d);
                         const num = d.numero || '-';
 
                         if (d.status === 'cancelado' && d.canceladoPor === 'admin') {
@@ -1125,16 +1158,9 @@
             return `${mins}:${String(secs).padStart(2, '0')}`;
         }
 
-        function getConfirmedSessionPhone() {
-            if (clientConfirmedLookup && normalizePhone(activeSessionPhone).length === 11) {
-                return normalizePhone(activeSessionPhone);
-            }
-            return '';
-        }
-
         function updateActiveOrdersBadge() {
-            const phone = getConfirmedSessionPhone() || loadLastOrdersPhone();
             const savedIds = getSavedMyOrderIds();
+            const savedPhone = getSavedCustomerPhone();
             const badge = document.getElementById('header-active-orders-badge');
             if (!badge) return;
 
@@ -1143,18 +1169,27 @@
                 unsubscribeActiveBadge = null;
             }
 
-            if (!phone && savedIds.length === 0) {
+            const cachedOrders = loadOrdersCache();
+            const cachedActiveCount = cachedOrders.filter(o => normalizeOrderStatus(o) === 'andamento').length;
+            if (cachedActiveCount > 0) {
+                badge.textContent = cachedActiveCount;
+                badge.classList.remove('hidden');
+            } else {
                 badge.classList.add('hidden');
+            }
+
+            if (savedIds.length === 0 && !savedPhone) {
                 return;
             }
 
             unsubscribeActiveBadge = db.collection("pedidos")
                 .onSnapshot((snapshot) => {
                     const currentSavedIds = getSavedMyOrderIds();
+                    const currentSavedPhone = getSavedCustomerPhone();
                     let count = 0;
                     snapshot.forEach(docSnap => {
                         const d = { id: docSnap.id, ...(docSnap.data() || {}) };
-                        if (normalizeOrderStatus(d) === 'andamento' && orderMatchesClient(d, phone, currentSavedIds)) {
+                        if (normalizeOrderStatus(d) === 'andamento' && orderMatchesClient(d, currentSavedIds, currentSavedPhone)) {
                             count += 1;
                         }
                     });
@@ -1184,173 +1219,6 @@
             }
         }
 
-        function setLookupNameField(nameValue, statusMessage, isError = false) {
-            const nameInput = document.getElementById('orders-lookup-name');
-            const statusEl = document.getElementById('order-phone-lookup-status');
-            if (nameInput) {
-                nameInput.value = nameValue || '';
-            }
-            if (statusEl) {
-                statusEl.textContent = statusMessage || '';
-                statusEl.className = isError
-                    ? "text-xs text-red-600 font-semibold truncate"
-                    : "text-xs text-gray-600 font-medium truncate";
-            }
-        }
-
-        async function findClientByPhone(cleanPhone) {
-            const target = normalizePhone(cleanPhone);
-            const savedIds = getSavedMyOrderIds();
-            if (target.length !== 11 && savedIds.length === 0) return null;
-
-            const snap = await db.collection("pedidos").get();
-
-            const allOrders = [];
-            snap.forEach(docSnap => {
-                const raw = docSnap.data() || {};
-                const data = { id: docSnap.id, ...raw, status: normalizeOrderStatus(raw) };
-                if (orderMatchesClient(data, target, savedIds)) {
-                    allOrders.push(data);
-                }
-            });
-
-            if (allOrders.length === 0) return null;
-
-            allOrders.sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
-            const latestWithName = allOrders.find(o => o.clienteNome && String(o.clienteNome).trim());
-            return {
-                phone: target,
-                name: latestWithName ? String(latestWithName.clienteNome).trim() : 'Cliente',
-                orders: allOrders
-            };
-        }
-
-        function handlePhoneLookupInput() {
-            const inputEl = document.getElementById('orders-lookup-phone');
-            const cleanPhone = normalizePhone(inputEl?.value || '');
-            if (inputEl) inputEl.value = formatPhoneDisplay(cleanPhone);
-
-            if (cleanPhone !== activeSessionPhone) {
-                clientConfirmedLookup = false;
-                if (unsubscribeClientOrders) {
-                    unsubscribeClientOrders();
-                    unsubscribeClientOrders = null;
-                }
-                clientAllOrdersCache = [];
-            }
-
-            matchedClientByPhone = null;
-
-            if (lookupDebounceTimer) {
-                clearTimeout(lookupDebounceTimer);
-                lookupDebounceTimer = null;
-            }
-
-            const listEl = document.getElementById('my-orders-list');
-
-            if (!cleanPhone) {
-                setLookupNameField('', 'Digite o número', false);
-                if (getSavedMyOrderIds().length > 0) {
-                    renderClientOrdersList();
-                    startClientOrderWatcher();
-                } else if (listEl) {
-                    listEl.innerHTML = `
-                        <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
-                    `;
-                }
-                return;
-            }
-
-            if (cleanPhone.length < 11) {
-                setLookupNameField('', `${cleanPhone.length}/11 dígitos`, false);
-                if (listEl) {
-                    listEl.innerHTML = `
-                        <p class="text-center text-gray-500 py-10 text-sm">Complete os 11 dígitos do celular para puxar os pedidos.</p>
-                    `;
-                }
-                return;
-            }
-
-            activeSessionPhone = cleanPhone;
-            clientConfirmedLookup = true;
-            saveLastOrdersPhone(cleanPhone);
-            updateActiveOrdersBadge();
-            startClientOrderWatcher();
-            renderClientOrdersList();
-            setLookupNameField('', 'Buscando pedidos...', false);
-
-            lookupDebounceTimer = setTimeout(async () => {
-                try {
-                    const result = await findClientByPhone(cleanPhone);
-                    const currentPhone = normalizePhone(document.getElementById('orders-lookup-phone')?.value || '');
-                    if (currentPhone !== cleanPhone) return;
-
-                    if (!result) {
-                        matchedClientByPhone = null;
-                        setLookupNameField('', 'Nenhum pedido encontrado', true);
-                        return;
-                    }
-
-                    matchedClientByPhone = result;
-                    setLookupNameField(result.name, `${result.orders.length} pedido(s)`, false);
-                } catch (err) {
-                    console.error("Erro ao buscar telefone:", err);
-                    matchedClientByPhone = null;
-                    setLookupNameField('', 'Erro na busca', true);
-                }
-            }, 150);
-        }
-
-        async function advanceToOrdersByPhone() {
-            const cleanPhone = normalizePhone(document.getElementById('orders-lookup-phone')?.value || '');
-
-            if (cleanPhone.length !== 11) {
-                showToast("⚠️ Digite o celular com exatamente 11 dígitos (DDD + 9 dígitos)!");
-                return;
-            }
-
-            let foundClient = matchedClientByPhone && matchedClientByPhone.phone === cleanPhone
-                ? matchedClientByPhone
-                : null;
-
-            if (!foundClient) {
-                try {
-                    foundClient = await findClientByPhone(cleanPhone);
-                    matchedClientByPhone = foundClient;
-                } catch (err) {
-                    console.error("Erro ao avançar pelo telefone:", err);
-                }
-            }
-
-            activeSessionPhone = cleanPhone;
-            clientConfirmedLookup = true;
-            saveLastOrdersPhone(cleanPhone);
-            updateActiveOrdersBadge();
-            startClientOrderWatcher();
-
-            if (!foundClient) {
-                setLookupNameField('', 'Nenhum pedido encontrado', true);
-                renderClientOrdersList();
-                return;
-            }
-
-            setLookupNameField(foundClient.name, `${foundClient.orders.length} pedido(s)`, false);
-
-            const hasAndamento = foundClient.orders.some(o => normalizeOrderStatus(o) === 'andamento');
-            const hasFinalizado = foundClient.orders.some(o => normalizeOrderStatus(o) === 'finalizado');
-            const hasCancelado = foundClient.orders.some(o => normalizeOrderStatus(o) === 'cancelado');
-
-            if (currentOrdersTab === 'cancelado' && hasCancelado) {
-                switchOrdersTab('cancelado');
-            } else if (hasAndamento) {
-                switchOrdersTab('andamento');
-            } else if (hasFinalizado) {
-                switchOrdersTab('finalizado');
-            } else {
-                switchOrdersTab('cancelado');
-            }
-        }
-
         async function requestNotifPermissionAndOpenOrders(initialTab = 'andamento') {
             await ensureNotificationPermission();
             openMyOrdersModal(initialTab);
@@ -1361,35 +1229,19 @@
             const titleEl = document.getElementById('my-orders-modal-title');
             if (titleEl) titleEl.textContent = 'Meus pedidos';
 
-            const savedPhone = normalizePhone(activeSessionPhone || loadLastOrdersPhone());
-            const phoneInput = document.getElementById('orders-lookup-phone');
-
-            if (savedPhone.length === 11) {
-                activeSessionPhone = savedPhone;
-                clientConfirmedLookup = true;
-                if (phoneInput) phoneInput.value = formatPhoneDisplay(savedPhone);
-                setLookupNameField('', 'Buscando pedidos...', false);
-            } else if (phoneInput) {
-                phoneInput.value = '';
-                setLookupNameField('', 'Digite o número', false);
-            }
-
             document.getElementById('my-orders-modal')?.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             updateOrdersTabHighlight();
 
-            if ((clientConfirmedLookup && activeSessionPhone.length === 11) || getSavedMyOrderIds().length > 0) {
-                renderClientOrdersList();
-                startClientOrderWatcher();
-                updateActiveOrdersBadge();
-            } else {
-                const listEl = document.getElementById('my-orders-list');
-                if (listEl) {
-                    listEl.innerHTML = `
-                        <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
-                    `;
-                }
+            const cachedOrders = loadOrdersCache();
+            if (cachedOrders.length > 0) {
+                clientAllOrdersCache = cachedOrders;
+                renderClientOrdersCards();
             }
+
+            renderClientOrdersList();
+            startClientOrderWatcher();
+            updateActiveOrdersBadge();
             startCancelCountdownTimer();
         }
 
@@ -1441,16 +1293,6 @@
             if (titleEl) titleEl.textContent = 'Meus pedidos';
             updateOrdersTabHighlight();
 
-            const listEl = document.getElementById('my-orders-list');
-            if (!clientConfirmedLookup && getSavedMyOrderIds().length === 0) {
-                if (listEl) {
-                    listEl.innerHTML = `
-                        <p class="text-center text-gray-500 py-10 text-sm">Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
-                    `;
-                }
-                return;
-            }
-
             if (clientAllOrdersCache.length > 0) {
                 renderClientOrdersCards();
             } else {
@@ -1492,9 +1334,9 @@
             const visibleOrders = normalizedList.filter(o => o.status === currentOrdersTab);
 
             if (!visibleOrders.length) {
-                let vazioTexto = 'Nenhum pedido em andamento para este número.';
-                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado encontrado para este número.';
-                if (currentOrdersTab === 'cancelado') vazioTexto = 'Nenhum pedido cancelado para este número.';
+                let vazioTexto = 'Nenhum pedido em andamento no momento.';
+                if (currentOrdersTab === 'finalizado') vazioTexto = 'Nenhum pedido finalizado ainda.';
+                if (currentOrdersTab === 'cancelado') vazioTexto = 'Nenhum pedido cancelado.';
                 listEl.innerHTML = `<p class="text-center text-gray-500 py-10 text-sm font-medium">${vazioTexto}</p>`;
                 return;
             }
@@ -1588,31 +1430,40 @@
         function renderClientOrdersList() {
             const listEl = document.getElementById('my-orders-list');
             if (!listEl) return;
-            const phone = getConfirmedSessionPhone();
+
             const savedIds = getSavedMyOrderIds();
+            const savedPhone = getSavedCustomerPhone();
+            const cachedOrders = loadOrdersCache();
 
             if (unsubscribeClientOrders) {
                 unsubscribeClientOrders();
                 unsubscribeClientOrders = null;
             }
 
-            if (!phone && savedIds.length === 0) {
+            if (cachedOrders.length > 0) {
+                clientAllOrdersCache = cachedOrders;
+                renderClientOrdersCards();
+            } else {
+                listEl.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Carregando seus pedidos...</p>`;
+            }
+
+            if (savedIds.length === 0 && !savedPhone && cachedOrders.length === 0) {
                 clientAllOrdersCache = [];
                 updateOrdersTabCounts([]);
                 listEl.innerHTML = `
                     <div class="text-center py-10 text-gray-500 text-sm">
-                        <p>Digite seu telefone (11 dígitos) para puxar o nome e ver seus pedidos automaticamente.</p>
+                        <p>Você ainda não fez nenhum pedido neste aparelho.</p>
                     </div>
                 `;
                 return;
             }
 
-            listEl.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Buscando pedidos...</p>`;
-
             unsubscribeClientOrders = db.collection("pedidos")
                 .onSnapshot((snapshot) => {
                     const currentSavedIds = getSavedMyOrderIds();
-                    const pedidos = [];
+                    const currentSavedPhone = getSavedCustomerPhone();
+                    const remoteMap = new Map();
+
                     snapshot.forEach(docSnap => {
                         const rawData = docSnap.data() || {};
                         const data = {
@@ -1620,25 +1471,33 @@
                             ...rawData,
                             status: normalizeOrderStatus(rawData)
                         };
-                        if (orderMatchesClient(data, phone, currentSavedIds)) {
-                            pedidos.push(data);
+                        if (orderMatchesClient(data, currentSavedIds, currentSavedPhone)) {
+                            saveMyOrderId(docSnap.id);
+                            remoteMap.set(String(docSnap.id), data);
                         }
                     });
+
+                    const mergedMap = new Map();
+                    loadOrdersCache().forEach(cached => {
+                        mergedMap.set(String(cached.id), cached);
+                    });
+                    remoteMap.forEach((remoteOrder, id) => {
+                        mergedMap.set(id, remoteOrder);
+                    });
+
+                    const pedidos = Array.from(mergedMap.values());
                     pedidos.sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
+
                     clientAllOrdersCache = pedidos;
-
-                    if (pedidos.length > 0) {
-                        const latestWithName = pedidos.find(o => o.clienteNome && String(o.clienteNome).trim());
-                        const nomeEncontrado = latestWithName ? String(latestWithName.clienteNome).trim() : 'Cliente';
-                        setLookupNameField(nomeEncontrado, `${pedidos.length} pedido(s)`, false);
-                    } else {
-                        setLookupNameField('', 'Nenhum pedido encontrado', true);
-                    }
-
+                    saveOrdersCache(pedidos);
                     renderClientOrdersCards();
                 }, (err) => {
                     console.error("Erro ao carregar pedidos:", err);
-                    listEl.innerHTML = `<p class="text-center text-red-500 py-8 text-sm">Não foi possível carregar os pedidos agora.</p>`;
+                    if (clientAllOrdersCache.length > 0) {
+                        renderClientOrdersCards();
+                    } else {
+                        listEl.innerHTML = `<p class="text-center text-red-500 py-8 text-sm">Não foi possível carregar os pedidos agora.</p>`;
+                    }
                 });
         }
 
@@ -1671,6 +1530,7 @@
                 clientAllOrdersCache = clientAllOrdersCache.map(o =>
                     String(o.id) === String(orderId) ? { ...o, ...payload } : o
                 );
+                saveOrdersCache(clientAllOrdersCache);
                 currentOrdersTab = 'cancelado';
                 updateOrdersTabHighlight();
                 renderClientOrdersCards();
@@ -1683,16 +1543,19 @@
 
         async function repeatOrderFromHistory(orderId) {
             try {
-                const docSnap = await db.collection("pedidos").doc(String(orderId)).get();
-                if (!docSnap.exists) return;
-                const order = docSnap.data() || {};
-                if (Array.isArray(order.itens) && order.itens.length > 0) {
+                let order = clientAllOrdersCache.find(o => String(o.id) === String(orderId));
+                if (!order) {
+                    const docSnap = await db.collection("pedidos").doc(String(orderId)).get();
+                    if (docSnap.exists) order = docSnap.data() || {};
+                }
+                if (order && Array.isArray(order.itens) && order.itens.length > 0) {
                     cart = order.itens.map((item, idx) => ({
                         ...item,
                         quantity: item.quantity || item.qtd || 1,
                         price: Number(item.price || 0),
                         cartKey: item.cartKey || `${item.id || idx}-${Date.now()}-${idx}`
                     }));
+                    saveCartToStorage();
                     updateCartUI();
                     closeMyOrdersModal();
                     openCheckoutModal();
@@ -2134,6 +1997,7 @@
                 clientAllOrdersCache = clientAllOrdersCache.map(o =>
                     String(o.id) === String(orderId) ? { ...o, ...updatePayload } : o
                 );
+                saveOrdersCache(clientAllOrdersCache);
 
                 showToast(`✅ Pedido #${numero || orderId} marcado como Finalizado!`);
                 if (isAdminOpen()) {
@@ -2742,6 +2606,7 @@
                 cart.push({ ...selectedProductForCustomize, price: finalPrice, customDetails, quantity: 1, cartKey });
             }
 
+            saveCartToStorage();
             showToast(`"${selectedProductForCustomize.name}" adicionado!`);
             updateCartUI();
             closeCustomizeModal();
@@ -2771,6 +2636,7 @@
             if (index === -1) return;
             cart[index].quantity += delta;
             if (cart[index].quantity <= 0) cart.splice(index, 1);
+            saveCartToStorage();
             updateCartUI();
             renderModalCart();
             if (cart.length === 0) closeCheckoutModal();
@@ -2909,6 +2775,7 @@
                 const data = JSON.parse(saved);
                 if (data.lastCart && Array.isArray(data.lastCart) && data.lastCart.length > 0) {
                     cart = data.lastCart;
+                    saveCartToStorage();
                     updateCartUI();
                 }
                 showToast("⚡ Itens do último pedido carregados!");
@@ -3152,14 +3019,6 @@
                 lastCart: draft.cartSnapshot
             }));
 
-            saveLastOrdersPhone(draft.phone);
-            activeSessionPhone = draft.phone;
-            clientConfirmedLookup = true;
-
-            const phoneInput = document.getElementById('orders-lookup-phone');
-            if (phoneInput) phoneInput.value = formatPhoneDisplay(draft.phone);
-            setLookupNameField(draft.name, `Cliente: ${draft.name}`, false);
-
             let orderNumber = null;
             const agora = new Date();
             const agoraMs = agora.getTime();
@@ -3169,7 +3028,7 @@
                 orderNumber = await generateNextOrderNumber();
                 const docId = `${orderNumber || agoraMs}-${slugifyName(draft.name)}`;
 
-                await db.collection("pedidos").doc(docId).set({
+                const orderRecord = {
                     numero: orderNumber,
                     clienteNome: draft.name,
                     clienteTelefone: draft.phone,
@@ -3189,8 +3048,11 @@
                     bairro: draft.neighborhood,
                     endereco: draft.address,
                     referencia: draft.reference
-                });
+                };
+
+                await db.collection("pedidos").doc(docId).set(orderRecord);
                 saveMyOrderId(docId);
+                upsertOrderInLocalCache({ id: docId, ...orderRecord });
                 updateActiveOrdersBadge();
                 startClientOrderWatcher();
             } catch (err) {
@@ -3212,6 +3074,7 @@
 
             closeOrderConfirmationModal();
             cart = [];
+            saveCartToStorage();
             updateCartUI();
             closeCheckoutModal();
             checkSavedData();
@@ -3230,19 +3093,16 @@
         });
 
         window.onload = () => {
+            cart = loadCartFromStorage();
+            updateCartUI();
             checkStoreOpenStatus();
             initFirebaseMenu();
             checkSavedData();
             toggleChangeField();
-            const savedPhone = loadLastOrdersPhone();
-            if (savedPhone.length === 11) {
-                activeSessionPhone = savedPhone;
-                clientConfirmedLookup = true;
-            }
-            if (savedPhone.length === 11 || getSavedMyOrderIds().length > 0) {
-                updateActiveOrdersBadge();
-                startClientOrderWatcher();
-            }
+            clientAllOrdersCache = loadOrdersCache();
+            updateActiveOrdersBadge();
+            startClientOrderWatcher();
         };
     </script>
 </body>
+</html>
