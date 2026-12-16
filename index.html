@@ -907,59 +907,6 @@
             renderClientStatusAlertModal();
         }
 
-        function evaluateOrderAlertsForClient(orderId, d) {
-            const num = d.numero || '-';
-            const status = normalizeOrderStatus(d);
-
-            if (status === 'cancelado' && d.canceladoPor === 'admin') {
-                enqueueClientEventAlert({
-                    orderId,
-                    type: 'cancelado_admin',
-                    title: `Pedido #${num} Cancelado`,
-                    message: `Seu pedido #${num} na ${CONFIG.storeName} foi cancelado pelo painel administrativo.`,
-                    notifTitle: `${CONFIG.storeName} • Pedido #${num} cancelado`,
-                    notifBody: `Seu pedido #${num} foi cancelado pelo admin.`
-                });
-            }
-
-            if (d.tipoPedido === 'entrega' && d.etapaEntrega === 'saiu_para_entrega' && status === 'andamento') {
-                enqueueClientEventAlert({
-                    orderId,
-                    type: 'saiu_entrega',
-                    title: `Pedido #${num} Saiu para Entrega!`,
-                    message: `Seu pedido #${num} saiu para entrega. Fique atento ao entregador!`,
-                    notifTitle: `${CONFIG.storeName} • Pedido #${num} saiu para entrega`,
-                    notifBody: `Seu pedido #${num} saiu para entrega!`
-                });
-            }
-
-            if (d.tipoPedido === 'retirada' && d.etapaRetirada === 'pronto' && status === 'andamento') {
-                enqueueClientEventAlert({
-                    orderId,
-                    type: 'pronto_retirada',
-                    title: `Pedido #${num} Está Pronto!`,
-                    message: `Seu pedido #${num} está pronto para retirada no balcão da ${CONFIG.storeName}!`,
-                    notifTitle: `${CONFIG.storeName} • Pedido #${num} pronto para retirada`,
-                    notifBody: `Seu pedido #${num} está pronto para retirada!`
-                });
-            }
-
-            if (status === 'finalizado') {
-                enqueueClientEventAlert({
-                    orderId,
-                    type: 'finalizado',
-                    title: `Pedido #${num} Finalizado!`,
-                    message: d.tipoPedido === 'entrega'
-                        ? `Seu pedido #${num} foi entregue e finalizado. Obrigado pela preferência!`
-                        : `Seu pedido #${num} foi finalizado. Obrigado pela preferência!`,
-                    notifTitle: `${CONFIG.storeName} • Pedido #${num} finalizado`,
-                    notifBody: d.tipoPedido === 'entrega'
-                        ? `Seu pedido #${num} foi entregue e finalizado.`
-                        : `Seu pedido #${num} foi finalizado.`
-                });
-            }
-        }
-
         function startClientOrderWatcher() {
             if (unsubscribeClientWatcher) {
                 unsubscribeClientWatcher();
@@ -979,9 +926,7 @@
                         const d = { id: docSnap.id, ...(docSnap.data() || {}) };
                         if (orderMatchesClient(d, currentSavedIds, currentSavedPhone)) {
                             saveMyOrderId(docSnap.id);
-                            const normalized = { ...d, status: normalizeOrderStatus(d) };
-                            upsertOrderInLocalCache(normalized);
-                            matchingDocs.push({ id: docSnap.id, data: normalized });
+                            matchingDocs.push({ id: docSnap.id, data: { ...d, status: normalizeOrderStatus(d) } });
                         }
                     });
 
@@ -1001,31 +946,67 @@
                             }
                         });
                         clientWatcherInitialized = true;
-                        if (!document.getElementById('my-orders-modal')?.classList.contains('hidden')) {
-                            renderClientOrdersCards();
-                        }
                         return;
                     }
 
-                    let anyRelevantChange = false;
                     snapshot.docChanges().forEach((change) => {
                         if (change.type !== 'added' && change.type !== 'modified') return;
                         const orderId = change.doc.id;
                         const rawD = change.doc.data() || {};
                         const d = { ...rawD, id: orderId, status: normalizeOrderStatus(rawD) };
                         if (!orderMatchesClient(d, currentSavedIds, currentSavedPhone)) return;
-                        anyRelevantChange = true;
                         saveMyOrderId(orderId);
                         upsertOrderInLocalCache(d);
-                        evaluateOrderAlertsForClient(orderId, d);
-                    });
+                        const num = d.numero || '-';
 
-                    if (anyRelevantChange) {
-                        updateActiveOrdersBadge();
-                        if (!document.getElementById('my-orders-modal')?.classList.contains('hidden')) {
-                            renderClientOrdersCards();
+                        if (d.status === 'cancelado' && d.canceladoPor === 'admin') {
+                            enqueueClientEventAlert({
+                                orderId,
+                                type: 'cancelado_admin',
+                                title: `Pedido #${num} Cancelado`,
+                                message: `Seu pedido #${num} na ${CONFIG.storeName} foi cancelado pelo painel administrativo.`,
+                                notifTitle: `${CONFIG.storeName} • Pedido #${num} cancelado`,
+                                notifBody: `Seu pedido #${num} foi cancelado pelo admin.`
+                            });
                         }
-                    }
+
+                        if (d.tipoPedido === 'entrega' && d.etapaEntrega === 'saiu_para_entrega' && d.status === 'andamento') {
+                            enqueueClientEventAlert({
+                                orderId,
+                                type: 'saiu_entrega',
+                                title: `Pedido #${num} Saiu para Entrega!`,
+                                message: `Seu pedido #${num} saiu para entrega. Fique atento ao entregador!`,
+                                notifTitle: `${CONFIG.storeName} • Pedido #${num} saiu para entrega`,
+                                notifBody: `Seu pedido #${num} saiu para entrega!`
+                            });
+                        }
+
+                        if (d.tipoPedido === 'retirada' && d.etapaRetirada === 'pronto' && d.status === 'andamento') {
+                            enqueueClientEventAlert({
+                                orderId,
+                                type: 'pronto_retirada',
+                                title: `Pedido #${num} Está Pronto!`,
+                                message: `Seu pedido #${num} está pronto para retirada no balcão da ${CONFIG.storeName}!`,
+                                notifTitle: `${CONFIG.storeName} • Pedido #${num} pronto para retirada`,
+                                notifBody: `Seu pedido #${num} está pronto para retirada!`
+                            });
+                        }
+
+                        if (d.status === 'finalizado') {
+                            enqueueClientEventAlert({
+                                orderId,
+                                type: 'finalizado',
+                                title: `Pedido #${num} Finalizado!`,
+                                message: d.tipoPedido === 'entrega'
+                                    ? `Seu pedido #${num} foi entregue e finalizado. Obrigado pela preferência!`
+                                    : `Seu pedido #${num} foi finalizado. Obrigado pela preferência!`,
+                                notifTitle: `${CONFIG.storeName} • Pedido #${num} finalizado`,
+                                notifBody: d.tipoPedido === 'entrega'
+                                    ? `Seu pedido #${num} foi entregue e finalizado.`
+                                    : `Seu pedido #${num} foi finalizado.`
+                            });
+                        }
+                    });
                 }, (err) => {
                     console.error("Erro ao observar atualizações do pedido do cliente:", err);
                 });
@@ -1238,40 +1219,6 @@
             }
         }
 
-        async function refreshClientOrdersOnceFromFirestore() {
-            const savedIds = getSavedMyOrderIds();
-            const savedPhone = getSavedCustomerPhone();
-            if (savedIds.length === 0 && !savedPhone) return;
-
-            try {
-                const snap = await db.collection("pedidos").get();
-                const mergedMap = new Map();
-                loadOrdersCache().forEach(o => mergedMap.set(String(o.id), o));
-
-                snap.forEach(docSnap => {
-                    const rawData = docSnap.data() || {};
-                    const data = {
-                        id: docSnap.id,
-                        ...rawData,
-                        status: normalizeOrderStatus(rawData)
-                    };
-                    if (orderMatchesClient(data, savedIds, savedPhone)) {
-                        saveMyOrderId(docSnap.id);
-                        mergedMap.set(String(docSnap.id), data);
-                    }
-                });
-
-                const list = Array.from(mergedMap.values());
-                list.sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
-                clientAllOrdersCache = list;
-                saveOrdersCache(list);
-                renderClientOrdersCards();
-                updateActiveOrdersBadge();
-            } catch (e) {
-                console.warn("Falha na leitura direta dos pedidos:", e);
-            }
-        }
-
         async function requestNotifPermissionAndOpenOrders(initialTab = 'andamento') {
             await ensureNotificationPermission();
             openMyOrdersModal(initialTab);
@@ -1293,7 +1240,6 @@
             }
 
             renderClientOrdersList();
-            refreshClientOrdersOnceFromFirestore();
             startClientOrderWatcher();
             updateActiveOrdersBadge();
             startCancelCountdownTimer();
@@ -3139,13 +3085,11 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 flushPendingBackgroundNotifications();
-                refreshClientOrdersOnceFromFirestore();
             }
         });
 
         window.addEventListener('focus', () => {
             flushPendingBackgroundNotifications();
-            refreshClientOrdersOnceFromFirestore();
         });
 
         window.onload = () => {
